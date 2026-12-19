@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.0",
-  "arquivo": "versoes/FakeVoice-1.0.0.pyw",
-  "sha256": "6b35ff7acfec0bd777ff7b51b3f344e6f63796c5af18640677290afd3f67630c",
-  "novidades": "Primeira versão",
-  "data": "2026-12-18"
+  "versao": "1.0.1",
+  "arquivo": "versoes/FakeVoice-1.0.1.pyw",
+  "sha256": "f74716a7cc0c3dd4160b2670c3c38718a9b01a33259dd2e8e5fee95f863ffcf1",
+  "novidades": "Painel com chaves de ligar e desligar, e botão de minimizar",
+  "data": "2026-12-19"
 }
