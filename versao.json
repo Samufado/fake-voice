@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.1",
-  "arquivo": "versoes/FakeVoice-1.0.1.pyw",
-  "sha256": "f74716a7cc0c3dd4160b2670c3c38718a9b01a33259dd2e8e5fee95f863ffcf1",
-  "novidades": "Painel com chaves de ligar e desligar, e botão de minimizar",
+  "versao": "1.0.2",
+  "arquivo": "versoes/FakeVoice-1.0.2.pyw",
+  "sha256": "989d1185e586d188874d00fd4b2dd50dedbe328097ee771eaa22dd8c8cf26cea",
+  "novidades": "Ligar sozinho: abre o Discord Canary já com o painel, sem console. Copiar script continua.",
   "data": "2026-12-19"
 }
