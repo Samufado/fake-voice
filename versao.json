@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.2",
-  "arquivo": "versoes/FakeVoice-1.0.2.pyw",
-  "sha256": "989d1185e586d188874d00fd4b2dd50dedbe328097ee771eaa22dd8c8cf26cea",
-  "novidades": "Ligar sozinho: abre o Discord Canary já com o painel, sem console. Copiar script continua.",
-  "data": "2026-12-19"
+  "versao": "1.0.3",
+  "arquivo": "versoes/FakeVoice-1.0.3.pyw",
+  "sha256": "7d118ffbd98aa01ee7ad4138f7ee781e4c2b45bb5c36963bb19a7f83be379adb",
+  "novidades": "Tela nova, atalhos F8 (mute) e F9 (deafen) e o painel lembra o lugar",
+  "data": "2026-12-21"
 }
