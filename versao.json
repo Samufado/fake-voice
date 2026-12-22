@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.3",
-  "arquivo": "versoes/FakeVoice-1.0.3.pyw",
-  "sha256": "7d118ffbd98aa01ee7ad4138f7ee781e4c2b45bb5c36963bb19a7f83be379adb",
-  "novidades": "Tela nova, atalhos F8 (mute) e F9 (deafen) e o painel lembra o lugar",
-  "data": "2026-12-21"
+  "versao": "1.0.4",
+  "arquivo": "versoes/FakeVoice-1.0.4.pyw",
+  "sha256": "cca21f8a599e54d16d46540b0553c5bd45b2c911aec53dc5021c263a9da06849",
+  "novidades": "Agora dá pra escolher em qual Discord abrir: normal, PTB ou Canary",
+  "data": "2026-12-22"
 }

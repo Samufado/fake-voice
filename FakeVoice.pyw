@@ -1,7 +1,7 @@
 """
 Fake Voice: faz você aparecer mutado ou ensurdecido numa call do Discord.
 
-Duas opções: copiar o script pra colar no console, ou "Ligar sozinho", que abre o Discord Canary com o painel dentro
+Duas opções: copiar o script pra colar no console, ou "Ligar sozinho", que abre o Discord (normal, PTB ou Canary) com o painel dentro
 (classe Automatico). Nenhuma das duas muda arquivo do Discord, lê o token ou deixa porta aberta no PC.
 A internet é usada só pra conferir a key e procurar versão nova.
 Script original by @papaai ft. @mald.
@@ -278,7 +278,7 @@ def init_fonts(root):
 ICON_PNG = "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"
 
 # ---------- atualização (igual aos outros apps) ----------
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 # onde ficam as versões novas (repositório público no GitHub). Vazio = não procura atualização.
 UPDATE_BASE = "https://raw.githubusercontent.com/Samufado/fake-voice/main/"
 # de onde vem a versão nova: o site, sem cache. Se o site cair, lê o versao.json do GitHub.
@@ -510,6 +510,63 @@ class Button(tk.Canvas):
             round_rect(self, 1, 1, w - 1, h - 1, S(14), fill="", outline=TEXT, width=2)
         round_rect(self, S(4), S(4), w - S(4), h - S(4), S(11), fill=fill, outline=outline, width=2)
         self.create_text(w / 2, h / 2, text=self.text, fill=fg, font=F_BTN)
+
+
+class Escolha(tk.Canvas):
+    """Botõezinhos lado a lado, um marcado. itens: [(chave, nome)]. Mouse, ou setas com o foco nele."""
+
+    def __init__(self, master, itens, atual, command):
+        super().__init__(master, bg=master.cget("bg"), highlightthickness=0, bd=0, height=S(28), takefocus=1)
+        self.itens, self.atual, self.command = itens, atual, command
+        self.enabled, self.has_focus = True, False
+        f = tkfont.Font(font=F_SMALL_B)
+        self.larg = [f.measure(nome) + S(22) for _k, nome in itens]
+        self.total = sum(self.larg) + S(2)
+        for ev, fn in (("<Button-1>", self._click), ("<Configure>", lambda e: self._draw()),
+                       ("<Left>", lambda e: self._andar(-1)), ("<Right>", lambda e: self._andar(1)),
+                       ("<FocusIn>", lambda e: self._foco(True)), ("<FocusOut>", lambda e: self._foco(False))):
+            self.bind(ev, fn)
+
+    def _foco(self, on):
+        self.has_focus = on
+        self._draw()
+
+    def _click(self, e):
+        x = S(1)
+        for (chave, _nome), w in zip(self.itens, self.larg):
+            if x <= e.x < x + w:
+                return self._pedir(chave)
+            x += w
+
+    def _andar(self, passo):
+        chaves = [k for k, _n in self.itens]
+        self._pedir(chaves[(chaves.index(self.atual) + passo) % len(chaves)])
+
+    def _pedir(self, chave):
+        if self.enabled and chave != self.atual and self.command(chave):     # o command devolve se aceitou
+            self.atual = chave
+            self._draw()
+
+    def set_enabled(self, on):
+        self.enabled = on
+        self.config(takefocus=1 if on else 0)
+        self._draw()
+
+    def _draw(self):
+        self.delete("all")
+        backdrop(self)
+        h = self.winfo_height()
+        round_rect(self, 1, 1, self.total - 1, h - 1, S(9), fill=FIELD, outline=TEXT if self.has_focus else LINE)
+        self.config(cursor="hand2" if self.enabled else "arrow")
+        x = S(1)
+        for (chave, nome), w in zip(self.itens, self.larg):
+            on = chave == self.atual
+            if on:
+                round_rect(self, x + S(2), S(3), x + w - S(2), h - S(3), S(7),
+                           fill=ACCENT if self.enabled else ACCENT_DIM, outline="")
+            self.create_text(x + w / 2, h / 2, text=nome, font=F_SMALL_B,
+                             fill="white" if on else MUTED if self.enabled else FAINT)
+            x += w
 
 
 class StarField(tk.Canvas):
@@ -1080,8 +1137,8 @@ def log_fv(msg):
 
 # ---------- o que é só do Fake Voice ----------
 OPCOES = (
-    ("Ligar sozinho", "Abre o Discord Canary já com o painel rosa. Deixe o Fake Voice aberto enquanto usar: "
-     "se ele fechar, o Canary fecha junto."),
+    ("Ligar sozinho", "Abre o Discord escolhido já com o painel rosa. Deixe o Fake Voice aberto enquanto usar: "
+     "se ele fechar, o Discord fecha junto."),
     ("Copiar script", "No Discord Canary, ou em discord.com no navegador, aperte Ctrl + Shift + I, clique em "
      "Console, cole e aperte Enter. Se o console barrar a colagem, siga o que ele pedir."),
 )
@@ -1093,7 +1150,7 @@ AVISOS = (
     "Modificar o Discord é contra os Termos e pode dar ban na conta. Ligar sozinho tem mais risco que copiar.",
 )
 DICAS = {"desligado": "Escolha um dos dois jeitos abaixo.", "abrindo": "Pode levar alguns segundos.",
-         "ligado": "Painel ligado no Discord Canary. Deixe o Fake Voice aberto."}
+         "ligado": "Painel ligado. Deixe o Fake Voice aberto."}
 
 
 def ler_script():
@@ -1103,53 +1160,83 @@ def ler_script():
         return f.read()
 
 
-# ---------- ligar sozinho (Discord Canary) ----------
-class Automatico(threading.Thread):
-    """Abre o Discord Canary e põe o painel nele, sem console.
+# ---------- ligar sozinho ----------
+class Discord:
+    """Um dos Discords que existem pra PC. Cada um tem pasta, programa e endereço próprios."""
 
-    A conversa é por dois canais (pipes) que só este processo e o Discord têm: nenhuma porta fica aberta no PC.
-    Não muda arquivo do Discord e não lê o token. Quando o canal fecha, o Discord fecha junto.
-    """
-    EXE = "DiscordCanary.exe"
-    SITE = "https://canary.discord.com/"
-    EXTRA = ()          # só os testes usam
-    PAINEL = '!!document.getElementById("fv-control-panel")'
+    def __init__(self, chave, rotulo, nome, pasta, sub):
+        self.chave, self.rotulo, self.nome = chave, rotulo, nome
+        self.pasta, self.exe = pasta, pasta + ".exe"
+        self.sites = tuple(f"https://{sub}{d}/" for d in ("discord.com", "discordapp.com"))   # o normal usa os dois
 
-    def __init__(self, js, avisar):
-        super().__init__(daemon=True)
-        self.js, self.avisar = js, avisar       # avisar(tipo, texto): "abrindo", "ligado" ou "fim"
-        self.repor = threading.Event()          # pediram o painel de novo (fecharam no X)
-        self.cv = threading.Condition()
-        self.respostas, self.vivo, self.n = {}, True, 0
-        self.w = self.r = self.proc = None
-
-    @classmethod
-    def achar(cls):
-        """O Canary instalado mais novo, ou None."""
-        base = os.path.join(os.environ.get("LOCALAPPDATA") or "", "DiscordCanary")
+    def achar(self):
+        """O programa instalado mais novo, ou None."""
+        base = os.path.join(os.environ.get("LOCALAPPDATA") or "", self.pasta)
         try:
             pastas = [p for p in os.listdir(base) if re.fullmatch(r"app-\d+(\.\d+)+", p)]
         except OSError:
             return None
         pastas.sort(key=lambda p: ver_tuple(p[4:]), reverse=True)
-        return next((e for e in (os.path.join(base, p, cls.EXE) for p in pastas) if os.path.isfile(e)), None)
+        return next((e for e in (os.path.join(base, p, self.exe) for p in pastas) if os.path.isfile(e)), None)
 
-    @classmethod
-    def aberto(cls):
-        r = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {cls.EXE}", "/NH", "/FO", "CSV"], capture_output=True,
+    def aberto(self):
+        r = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {self.exe}", "/NH", "/FO", "CSV"], capture_output=True,
                            stdin=subprocess.DEVNULL, creationflags=0x08000000, timeout=15)
-        return cls.EXE.lower().encode() in r.stdout.lower()
+        return self.exe.lower().encode() in r.stdout.lower()
 
-    @classmethod
-    def fechar_discord(cls):
-        """Fecha o Canary (a pessoa já confirmou). Dois abertos ao mesmo tempo não dá: o novo só chamaria o antigo."""
+    def fechar(self):
+        """Fecha ele (a pessoa já confirmou). Dois iguais ao mesmo tempo não dá: o novo só chamaria o antigo."""
         fim = time.time() + 12
-        while cls.aberto():
+        while self.aberto():
             if time.time() > fim:
-                raise RuntimeError("Não consegui fechar o Discord Canary. Feche ele e tente de novo.")
-            subprocess.run(["taskkill", "/IM", cls.EXE, "/T", "/F"], capture_output=True, stdin=subprocess.DEVNULL,
+                raise RuntimeError(f"Não consegui fechar o {self.nome}. Feche ele e tente de novo.")
+            subprocess.run(["taskkill", "/IM", self.exe, "/T", "/F"], capture_output=True, stdin=subprocess.DEVNULL,
                            creationflags=0x08000000, timeout=15)
             time.sleep(0.4)
+
+
+DISCORDS = {d.chave: d for d in (Discord("normal", "Normal", "Discord", "Discord", ""),
+                                 Discord("ptb", "PTB", "Discord PTB", "DiscordPTB", "ptb."),
+                                 Discord("canary", "Canary", "Discord Canary", "DiscordCanary", "canary."))}
+
+
+def ler_escolha():
+    """O Discord escolhido da última vez. Sem escolha: o Canary, se tiver (era o único antes), senão o que achar."""
+    try:
+        with open(os.path.join(APP_DIR, "discord.txt"), encoding="utf-8") as f:
+            d = DISCORDS.get(f.read().strip())
+        if d and d.achar():
+            return d.chave
+    except (OSError, ValueError):
+        pass
+    return next((k for k in ("canary", "normal", "ptb") if DISCORDS[k].achar()), "normal")
+
+
+def gravar_escolha(chave):
+    try:
+        os.makedirs(APP_DIR, exist_ok=True)
+        with open(os.path.join(APP_DIR, "discord.txt"), "w", encoding="utf-8") as f:
+            f.write(chave)
+    except OSError as e:
+        log_fv(f"Não deu pra guardar a escolha do Discord: {e}")
+
+
+class Automatico(threading.Thread):
+    """Abre o Discord escolhido e põe o painel nele, sem console.
+
+    A conversa é por dois canais (pipes) que só este processo e o Discord têm: nenhuma porta fica aberta no PC.
+    Não muda arquivo do Discord e não lê o token. Quando o canal fecha, o Discord fecha junto.
+    """
+    EXTRA = ()          # só os testes usam
+    PAINEL = '!!document.getElementById("fv-control-panel")'
+
+    def __init__(self, discord, js, avisar):
+        super().__init__(daemon=True)
+        self.discord, self.js, self.avisar = discord, js, avisar       # avisar(tipo, texto): "abrindo", "ligado" ou "fim"
+        self.repor = threading.Event()          # pediram o painel de novo (fecharam no X)
+        self.cv = threading.Condition()
+        self.respostas, self.vivo, self.n = {}, True, 0
+        self.w = self.r = self.proc = None
 
     def _abrir(self, exe):
         import _winapi
@@ -1218,7 +1305,7 @@ class Automatico(threading.Thread):
 
     def _pagina(self):
         for a in self.pedir("Target.getTargets").get("result", {}).get("targetInfos", ()):
-            if a["type"] == "page" and a["url"].startswith(self.SITE):
+            if a["type"] == "page" and a["url"].startswith(self.discord.sites):
                 r = self.pedir("Target.attachToTarget", {"targetId": a["targetId"], "flatten": True})
                 return r.get("result", {}).get("sessionId")
         return None
@@ -1237,26 +1324,27 @@ class Automatico(threading.Thread):
                             self._js(sessao, self.js + "\n;window.__fvAuto = true;")
                         if not self._js(sessao, self.PAINEL):
                             raise RuntimeError("O painel não abriu nesta versão do Discord.")
-                        self.avisar("ligado", "Painel ligado no Discord Canary. Deixe o Fake Voice aberto.")
+                        self.avisar("ligado", f"Painel ligado no {self.discord.nome}. Deixe o Fake Voice aberto.")
                         ligado = True
             except LookupError:
                 sessao = None
             except TimeoutError:            # Discord travado ou PC dormindo: tenta na próxima volta
                 pass
             if not ligado and time.time() > fim:
-                raise RuntimeError("O Discord Canary demorou demais pra abrir. Tente de novo.")
+                raise RuntimeError(f"O {self.discord.nome} demorou demais pra abrir. Tente de novo.")
             self.repor.wait(2 if ligado else 0.5)
             if not self.vivo:
                 raise ConnectionError
 
     def run(self):
-        fim = "O Discord Canary fechou ou se atualizou. Pra usar de novo, clique em Ligar sozinho."
+        nome = self.discord.nome
+        fim = f"O {nome} fechou ou se atualizou. Pra usar de novo, clique em Ligar sozinho."
         try:
-            exe = self.achar()
+            exe = self.discord.achar()
             if not exe:
-                raise RuntimeError("Não achei o Discord Canary neste PC. Instale ele ou use o Copiar script.")
-            self.avisar("abrindo", "Abrindo o Discord Canary...")
-            self.fechar_discord()
+                raise RuntimeError(f"Não achei o {nome} neste PC. Escolha outro ou use o Copiar script.")
+            self.avisar("abrindo", f"Abrindo o {nome}...")
+            self.discord.fechar()
             self._abrir(exe)
             self._vigiar()
         except ConnectionError:
@@ -1397,6 +1485,8 @@ class App(tk.Tk):
         self.avisos = [T(a, YELLOW, F_SMALL, wrap=True, group=g) for a in AVISOS]
         self.auto_btn = Button(sky, "Ligar sozinho", self.ligar_sozinho)
         self.w_auto = self._float(self.auto_btn, g)
+        self.escolha = Escolha(sky, [(d.chave, d.rotulo) for d in DISCORDS.values()], ler_escolha(), self._escolher)
+        self.w_escolha = self._float(self.escolha, g)
         self.copy_btn = Button(sky, "Copiar script", self.copiar, "ghost")
         self.w_copy = self._float(self.copy_btn, g)
         self.msg = T(DICAS["desligado"], MUTED, F_SMALL, wrap=True, group=g)
@@ -1503,6 +1593,8 @@ class App(tk.Tk):
             y = cartao(top, self.msg.place(ix, y + S(4), iw) + p)
             for (nome, txt), w in zip(self.opcoes, (self.w_auto, self.w_copy)):
                 top = y
+                if w == self.w_auto:         # a escolha do Discord fica na linha do título
+                    win(self.w_escolha, ix + iw - self.escolha.total, top + p - S(4), self.escolha.total, S(28))
                 y = txt.place(ix, nome.place(ix, top + p) + S(4), iw) + S(12)
                 win(w, ix - S(4), y, iw + S(8), S(48))
                 y = cartao(top, y + S(48) + p - S(4))
@@ -1542,16 +1634,26 @@ class App(tk.Tk):
         self.write("Copiado. Agora cole no console do Discord.", GREEN)
 
     # ---------- ligar sozinho ----------
+    def _escolher(self, chave):
+        d = DISCORDS[chave]
+        if not d.achar():
+            self.write(f"Não achei o {d.nome} neste PC.", YELLOW)
+            return False
+        gravar_escolha(chave)
+        self.write(f"O Ligar sozinho vai abrir o {d.nome}.")
+        return True
+
     def ligar_sozinho(self):
         if self.auto is not None:
             self.auto.repor.set()           # já ligado: só mostra o painel de novo
             return
+        d = DISCORDS[self.escolha.atual]
         try:
-            aberto = Automatico.aberto()
+            aberto = bool(d.achar()) and d.aberto()        # sem ele instalado, o Automatico avisa
         except (OSError, subprocess.SubprocessError):
             aberto = True
         if aberto:
-            self._perguntar("O Discord Canary vai reiniciar", "Se você estiver em uma call nele, vai sair dela.",
+            self._perguntar(f"O {d.nome} vai reiniciar", "Se você estiver em uma call nele, vai sair dela.",
                             "Reiniciar", self._auto_ligar)
         else:
             self._auto_ligar()
@@ -1565,7 +1667,8 @@ class App(tk.Tk):
             self.write(f"Não deu pra ler o script: {e}", YELLOW)
             return
         self.auto_btn.set_label("Abrindo...", enabled=False)
-        self.auto = Automatico(js, lambda tipo, texto: self.events.put(("auto", (tipo, texto))))
+        self.escolha.set_enabled(False)
+        self.auto = Automatico(DISCORDS[self.escolha.atual], js, lambda tipo, texto: self.events.put(("auto", (tipo, texto))))
         self.auto.start()
 
     def _auto_evento(self, d):
@@ -1576,6 +1679,7 @@ class App(tk.Tk):
         if tipo == "fim":
             self.auto = None
             self.auto_btn.set_label("Ligar sozinho")
+            self.escolha.set_enabled(True)
         elif tipo == "ligado":
             self.auto_btn.set_label("Mostrar painel")
         self.write(texto, {"fim": YELLOW, "ligado": GREEN}.get(tipo, MUTED), 15)
@@ -2099,7 +2203,7 @@ class App(tk.Tk):
 
     def _on_close(self):
         if self.auto is not None and self._perg_cover is None:      # X de novo com a pergunta na tela: fecha
-            self._perguntar("O Discord Canary vai fechar junto", "O painel só funciona com o Fake Voice aberto.",
+            self._perguntar(f"O {self.auto.discord.nome} vai fechar junto", "O painel só funciona com o Fake Voice aberto.",
                             "Fechar os dois", self._sair)
         else:
             self._sair()
