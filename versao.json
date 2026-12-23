@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.4",
-  "arquivo": "versoes/FakeVoice-1.0.4.pyw",
-  "sha256": "cca21f8a599e54d16d46540b0553c5bd45b2c911aec53dc5021c263a9da06849",
-  "novidades": "Agora dá pra escolher em qual Discord abrir: normal, PTB ou Canary",
-  "data": "2026-12-22"
+  "versao": "1.0.5",
+  "arquivo": "versoes/FakeVoice-1.0.5.pyw",
+  "sha256": "0de12700310b0196cd5a2d3a17ad66a614a1f3c2b37922c19a346e3cc7c61e16",
+  "novidades": "Corrigido o erro \"Conexão do Discord não encontrada\"",
+  "data": "2026-12-23"
 }
