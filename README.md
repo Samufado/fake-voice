@@ -4,6 +4,5 @@
 
 Precisa de uma key `FAKE-`. Modificar o Discord é contra os Termos dele e pode dar ban: use por sua conta e risco. O microfone não é desligado.
 
-Script original by @papaai ft. @mald.
 
 Atualizações do Fake Voice. O app baixa a versão nova daqui.
