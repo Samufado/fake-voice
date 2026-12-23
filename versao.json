@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.5",
-  "arquivo": "versoes/FakeVoice-1.0.5.pyw",
-  "sha256": "0de12700310b0196cd5a2d3a17ad66a614a1f3c2b37922c19a346e3cc7c61e16",
-  "novidades": "Corrigido o erro \"Conexão do Discord não encontrada\"",
+  "versao": "1.0.6",
+  "arquivo": "versoes/FakeVoice-1.0.6.pyw",
+  "sha256": "f733a6a17bf3bac45f03f3f2083921606332356f934a7982dc9c43357cee8a05",
+  "novidades": "Ajustes no visual do app e do painel",
   "data": "2026-12-23"
 }
