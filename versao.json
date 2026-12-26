@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.8",
-  "arquivo": "versoes/FakeVoice-1.0.8.pyw",
-  "sha256": "8185c7093ca323f4a4965eca50b6e4414ae88c978a2eb5143fb2130a77150d96",
-  "novidades": "A aba Insígnias saiu do ar por enquanto: uma conta de teste caiu no meio. Se você tem a versão nova do Discord (Phoenix), o app agora avisa e abre a clássica.",
+  "versao": "1.0.9",
+  "arquivo": "versoes/FakeVoice-1.0.9.pyw",
+  "sha256": "8a75e6a6b0d06ff88683a31e98786f787e4cc6f05f5d9dd33b84851ebc1ed07a",
+  "novidades": "A aba Insígnias voltou, agora com Tempo de jogo e a opção que precisa ativar no Discord. E o app cria um atalho, pra não precisar extrair o zip toda hora.",
   "data": "2026-12-26"
 }
