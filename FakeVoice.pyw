@@ -418,7 +418,7 @@ def init_fonts(root):
 ICON_PNG = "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"
 
 # ---------- atualização (igual aos outros apps) ----------
-APP_VERSION = "1.0.11"
+APP_VERSION = "1.0.12"
 # onde ficam as versões novas (repositório público no GitHub). Vazio = não procura atualização.
 UPDATE_BASE = "https://raw.githubusercontent.com/Samufado/fake-voice/main/"
 # de onde vem a versão nova: o site, sem cache. Se o site cair, lê o versao.json do GitHub.
@@ -1075,6 +1075,7 @@ APP_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "Fa
 # neste PC (leva o HWID), só no Fake Voice (p = "fakevoice") e por 3 dias sem internet. As keys começam com FAKE-.
 LIC_SERVIDOR = "https://samufado.painel-staff.workers.dev/api/fakevoice/licenca"
 LIC_PING = "https://samufado.painel-staff.workers.dev/api/fakevoice/ping"
+FOTO_SITE = "https://samufado.painel-staff.workers.dev/api/fakevoice/foto"
 LIC_EXEMPLO = "FAKE-XXXXX-XXXXX-XXXXX-XXXXX"
 # chave pública ECDSA P-256: a mesma dos outros apps
 LIC_CHAVE_PUBLICA = ("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEeKBQIIi4z2nyTILNZ9xwEljohSFXfn7lrMWJ5GGi9/+qvr3Yj2lrSdbgMlj/"
@@ -1700,7 +1701,8 @@ ATIV_CANO = "\\\\.\\pipe\\discord-ipc-"
 ATIV_SITE = "https://discord.com/developers/applications"
 ATIV_TIPOS = (("0", "Jogando"), ("2", "Ouvindo"), ("3", "Assistindo"), ("5", "Competindo"))
 ATIV_CAMPOS = {"nome": "Nome da atividade", "linha1": "Primeira linha (opcional)", "linha2": "Segunda linha (opcional)",
-               "imagem": "Link de uma imagem (opcional)", "id": "ID do aplicativo"}
+               "id": "ID do aplicativo"}
+ATIV_FOTO = "Sem foto. A que você escolher fica num link na internet, pra o Discord conseguir mostrar."
 ATIV_PASSOS = ("1. Abra o site, entre na sua conta e clique em “New Application”.\n"
                "2. Dê um nome e crie. Copie o “Application ID” e cole aqui.\n"
                "Só na primeira vez: depois você troca tudo por aqui.")
@@ -1718,6 +1720,8 @@ def ativ_ler():
         pass
     d = d if isinstance(d, dict) else {}
     a = {k: str(d.get(k) or "") for k in ATIV_CAMPOS}
+    # só a foto enviada pelo app: na 1.0.11 a pessoa colava um link, e quase nenhum servia
+    a["imagem"] = d["imagem"] if str(d.get("imagem") or "").startswith(FOTO_SITE + "/") else ""
     return {**a, "tipo": d["tipo"] if d.get("tipo") in dict(ATIV_TIPOS) else "0", "ligada": d.get("ligada") is True}
 
 
@@ -1741,9 +1745,20 @@ def ativ_arrumar(a):
     for k, nome in (("nome", "O nome"), ("linha1", "A primeira linha"), ("linha2", "A segunda linha")):
         if a[k] and not 2 <= len(a[k]) <= 128:
             return a, f"{nome} precisa ter de 2 a 128 letras."
-    if a["imagem"] and not (re.match(r"https://[^/\s]+\.[^/\s]+/\S", a["imagem"]) and len(a["imagem"]) <= 256):
-        return a, "O link da imagem precisa começar com https:// e ter até 256 letras."
     return a, None
+
+
+def ativ_enviar_foto(jpg):
+    """Guarda a foto no site (vazia: apaga a que está lá) e devolve o link. Uma por key."""
+    code, raw = Licenca._post(FOTO_SITE, {"key": Licenca.key_salva() or "", "hwid": lic_hwid(),
+                                          "jpg": base64.b64encode(jpg).decode()}, 30)
+    try:
+        j = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        j = {}
+    if code != 200 or not j.get("ok"):
+        raise ValueError(j.get("msg") or f"O site respondeu {code}. Tente de novo daqui a pouco.")
+    return f"{FOTO_SITE}/{j['id']}.jpg" if j.get("id") else ""
 
 
 class Atividade(threading.Thread):
@@ -2062,6 +2077,31 @@ class Foto:
         self._ok(self.g.GdipCreateSolidFill(int(alfa * 255) << 24 | r << 16 | gg << 8 | b, ctypes.byref(p)))
         return p
 
+    def jpg(self, lado):
+        """O meio da foto, num quadrado de até lado x lado, em JPG."""
+        lado = min(lado, max(self.w, self.h))
+        k = lado / min(self.w, self.h)
+        dw, dh = self.w * k, self.h * k
+        g, P = self.g, ctypes.c_void_p
+
+        def desenhar(gr):
+            bmp = P()
+            self._ok(g.GdipCreateBitmapFromScan0(self.w, self.h, (self.w * 3 + 3) & ~3, 0x21808, self.px, ctypes.byref(bmp)))
+            g.GdipDrawImageRect(gr, bmp, (lado - dw) / 2 - 1, (lado - dh) / 2 - 1, dw + 2, dh + 2)
+            g.GdipDisposeImage(bmp)
+        px, bmp = self._tela(lado, lado, desenhar), P()
+        self._ok(g.GdipCreateBitmapFromScan0(lado, lado, (lado * 3 + 3) & ~3, 0x21808, px, ctypes.byref(bmp)))
+        arq = os.path.join(APP_DIR, "foto-atividade.jpg")
+        os.makedirs(APP_DIR, exist_ok=True)
+        try:
+            g.GdipSaveImageToFile.argtypes = (P, ctypes.c_wchar_p, ctypes.c_char_p, P)
+            codec = bytes.fromhex("01f47c55041ad3119a730000f81ef32e")        # o salvador de JPG do Windows
+            self._ok(g.GdipSaveImageToFile(bmp, arq, codec, None))
+        finally:
+            g.GdipDisposeImage(bmp)
+        with open(arq, "rb") as f:
+            return f.read()
+
     def fundo(self, w, h, lado, escuro):
         """A foto cobrindo a janela toda, já escurecida."""
         k = max(w / self.w, h / self.h)
@@ -2326,6 +2366,12 @@ class App(tk.Tk):
             c.set(self.at_dados[k])
             c.entry.bind("<Return>", lambda e: self._ativ_mostrar())
             self.at_campo[k] = c, self._float(c, g)
+        self._at_enviando = False
+        self.at_foto = Button(sky, "Escolher foto do PC", self._ativ_foto, "ghost")
+        self.w_at_foto = self._float(self.at_foto, g)
+        self.at_sem = Button(sky, "Tirar foto", self._ativ_sem_foto, "ghost")
+        self.w_at_sem = self._float(self.at_sem, g)
+        self.at_f_txt = T(ATIV_FOTO, MUTED, F_SMALL, wrap=True, group=g)
         self.at_btn = Button(sky, "Mostrar no perfil", self._ativ_mostrar)
         self.w_at_btn = self._float(self.at_btn, g)
         self.at_parar = Button(sky, "Parar", self._ativ_parar, "ghost")
@@ -2452,10 +2498,13 @@ class App(tk.Tk):
             top = y
             win(self.w_at_tipo, ix + iw - self.at_tipo.total, top + p - S(4), self.at_tipo.total, S(28))
             y = self.at_tit.place(ix, top + p) + S(12)
-            for k in ("nome", "linha1", "linha2", "imagem"):
+            for k in ("nome", "linha1", "linha2"):
                 win(self.at_campo[k][1], ix, y, iw, alto)
                 y += alto + vao
             meia = (iw + S(8) - vao) // 2
+            win(self.w_at_foto, ix - S(4), y, meia, S(48))
+            win(self.w_at_sem, ix - S(4) + meia + vao, y, meia, S(48))
+            y = self.at_f_txt.place(ix, y + S(48) + S(4), iw) + vao
             win(self.w_at_btn, ix - S(4), y, meia, S(48))
             win(self.w_at_parar, ix - S(4) + meia + vao, y, meia, S(48))
             y = cartao(top, y + S(48) + p - S(4))
@@ -2731,10 +2780,11 @@ class App(tk.Tk):
         self.at_msg.config(text=texto, fg=self.suave if cor == MUTED else cor)
         self.at_btn.set_label("Mostrar no perfil" if self.ativ is None else "Atualizar")
         self.at_parar.set_enabled(self.ativ is not None)
+        self._ativ_ver_foto()
         self._relayout()
 
     def _ativ_mostrar(self):
-        d, erro = ativ_arrumar({**{k: c.get() for k, (c, _w) in self.at_campo.items()}, "tipo": self.at_tipo.atual})
+        d, erro = ativ_arrumar({**self.at_dados, **{k: c.get() for k, (c, _w) in self.at_campo.items()}, "tipo": self.at_tipo.atual})
         if erro:
             self.at_msg.config(text=erro, fg=YELLOW)
             return self._relayout()
@@ -2743,6 +2793,63 @@ class App(tk.Tk):
             c.set(d[k])
         self._ativ_salvar()
         self._ativ_ligar()
+
+    def _ativ_ver_foto(self):
+        tem, livre = bool(self.at_dados["imagem"]), not self._at_enviando
+        self.at_foto.set_label("Enviando…" if not livre else "Trocar foto" if tem else "Escolher foto do PC", enabled=livre)
+        self.at_sem.set_enabled(tem and livre)
+        self.at_f_txt.config(text="Foto pronta." if tem else ATIV_FOTO, fg=self.suave)
+
+    def _ativ_foto(self):
+        from tkinter import filedialog
+        self._guardando = True                       # não se atualiza com a janela de escolher aberta
+        try:
+            arq = filedialog.askopenfilename(parent=self, title="Escolha a foto da atividade",
+                                             filetypes=[("Imagens", "*.jpg *.jpeg *.png *.bmp *.gif")])
+        finally:
+            self._guardando = False
+        if not arq:
+            return
+        try:
+            if os.path.getsize(arq) > 40 * 1024 * 1024:
+                raise ValueError("maior que 40 MB")
+            with open(arq, "rb") as f:
+                jpg = Foto(f.read()).jpg(512)
+        except (OSError, ValueError) as e:
+            log_fv(f"Foto da atividade: {e}")
+            self.at_f_txt.config(text="Não consegui abrir essa foto. Tente JPG ou PNG, de até 40 MB.", fg=YELLOW)
+            return self._relayout()
+        self._ativ_mandar_foto(jpg)
+
+    def _ativ_sem_foto(self):
+        self._ativ_mandar_foto(b"")
+
+    def _ativ_mandar_foto(self, jpg):
+        self._at_enviando = True
+        self._ativ_ver_foto()
+
+        def work():
+            try:
+                r = ativ_enviar_foto(jpg), None
+            except ValueError as e:
+                r = None, str(e)
+            except Exception as e:
+                log_fv(f"Foto da atividade: {type(e).__name__}: {e}")
+                r = None, "Sem conexão com o site. Confira a internet e tente de novo."
+            self.events.put(("ativ_foto", r))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _ativ_foto_foi(self, link, erro):
+        self._at_enviando = False
+        if erro is None:
+            self.at_dados = {**self.at_dados, "imagem": link}
+            self._ativ_salvar()
+            if self.ativ is not None:                # já está no perfil: troca na hora
+                self._ativ_ligar()
+        self._ativ_ver_foto()
+        if erro:
+            self.at_f_txt.config(text=erro, fg=YELLOW)
+        self._relayout()
 
     def _ativ_salvar(self):
         try:
@@ -2835,7 +2942,8 @@ class App(tk.Tk):
             tab.config(fg=tab._base)
         for nome, _e, _item in self.tm.values():
             nome.config(fg=self.suave)
-        self.at_p_txt.config(fg=self.suave)
+        for ct in (self.at_p_txt, self.at_f_txt):
+            ct.config(fg=self.suave)
         rosa = ACCENT.lower() == TEMA_PADRAO["cor"]
         for ct, texto in ((self.opcoes[0][1], OPCOES[0][1]), (self.d_text, DEPOIS)):
             ct.config(text=texto if rosa else texto.replace("painel rosa", "painel"))
@@ -3527,6 +3635,8 @@ class App(tk.Tk):
                     self._auto_evento(d)
                 elif kind == "ativ":
                     self._ativ_evento(*d)
+                elif kind == "ativ_foto":
+                    self._ativ_foto_foi(*d)
                 elif kind == "guardado":
                     self._guardou(d)
                 elif kind == "erro":
