@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.10",
-  "arquivo": "versoes/FakeVoice-1.0.10.pyw",
-  "sha256": "3ad30362f7cb136fa279fe311017eb2420fa3f7ecfca31e387efacec41848fa0",
-  "novidades": "Melhorias internas no visual do app.",
+  "versao": "1.0.11",
+  "arquivo": "versoes/FakeVoice-1.0.11.pyw",
+  "sha256": "476463e9bcd53beb9cc8a3c1b5d1ed88d64ec92e207317aa292cbadc2d257e00",
+  "novidades": "Melhorias internas no app.",
   "data": "2026-12-26"
 }
