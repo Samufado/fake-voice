@@ -10,6 +10,7 @@ Mudou texto ou ordem nelas? Mudar igual no CL.pyw e em "3 Apps\\Comum".
 """
 
 import base64
+import ctypes
 import hashlib
 import json
 import os
@@ -217,15 +218,16 @@ SCRIPT_JS = r'''/* Fake Voice
   window.__fakeVoice = { desligar };
 })();
 '''
-INSIGNIAS_JS = r'''/* Fake Voice: insignia de variedade de jogos.
-   Mostra um jogo por vez, 1 minuto cada, ate chegar em 100. Nao mexe na conta nem le o token. */
+INSIGNIAS_JS = r'''/* Fake Voice: insignias de variedade e de tempo de jogo.
+   Variedade: mostra um jogo por vez, 1 minuto cada, ate chegar em 100. Tempo: mostra um jogo so, no tempo real, ate parar. Nao mexe na conta nem le o token. */
 (() => {
   if (window.__fvInsignias) return;
   const TOTAL = 100, MINUTO = 61000, ESPERA = 2000, LIMITE = 150;   // LIMITE x ESPERA = 5 min pra pessoa entrar na conta
-  const antes = window.__fvInsFeitos || {};      // de onde parou (o Fake Voice guarda): { conta, ids }
+  const antes = window.__fvInsFeitos || {};      // de onde parou (o Fake Voice guarda): { conta, ids, min, modo, preso }. preso: a rodada ja tinha comecado, so segue na mesma conta
   delete window.__fvInsFeitos;
-  const est = { fase: "procurando", feitos: 0, total: TOTAL, jogo: "", msg: "Esperando o Discord carregar.", conta: "", ids: [] };
-  let timer = null, parou = false, atual = null, api, jogos, fluxo, contas;
+  const modo = antes.modo === "tempo" ? "tempo" : "variedade";
+  const est = { modo, min: 0, fase: "procurando", feitos: 0, total: TOTAL, jogo: "", msg: "Esperando o Discord carregar.", conta: "", ids: [] };
+  let timer = null, vigia = null, parou = false, atual = null, api, jogos, fluxo, contas;
 
   const parte = (e, ...nomes) => {
     // o modulo de idiomas responde qualquer nome: o "__fvNada" serve pra descobrir ele e pular
@@ -273,9 +275,20 @@ INSIGNIAS_JS = r'''/* Fake Voice: insignia de variedade de jogos.
     fluxo.dispatch({ type: "RUNNING_GAMES_CHANGE", removed: [jogo], added: reais, games: reais });
   }
 
+  // ---------- a conta ----------
+  const naEntrada = () => /^\/(login|register)/.test(window.location?.pathname || "");
+  const contaAgora = () => { const u = naEntrada() ? null : contas.getCurrentUser(); return u ? String(u.id) : ""; };
+  // a conta caiu ou trocou: para na hora, pra nunca seguir em outra conta
+  function mudou() {
+    const agora = contaAgora();
+    if (agora === est.conta) return false;
+    acabar("erro", agora ? "A conta do Discord mudou, então parei." : "A conta saiu do Discord, então parei. Veja se está tudo certo com ela antes de continuar.");
+    return true;
+  }
+
   // ---------- andamento ----------
   function acabar(fase, msg) {
-    clearTimeout(timer);
+    clearTimeout(timer); clearInterval(vigia);
     try { tirar(); } catch {}
     est.fase = fase; est.msg = msg; est.jogo = "";
   }
@@ -284,7 +297,7 @@ INSIGNIAS_JS = r'''/* Fake Voice: insignia de variedade de jogos.
   };
   let fila = [];
   const proximo = seguro(() => {
-    if (parou) return;
+    if (parou || mudou()) return;
     if (atual) { est.ids.push(atual.jogo.id); est.feitos = est.ids.length; tirar(); }
     const app = fila.shift();
     if (est.feitos >= est.total || !app) return acabar("fim", "");
@@ -292,33 +305,51 @@ INSIGNIAS_JS = r'''/* Fake Voice: insignia de variedade de jogos.
     est.fase = "rodando"; est.jogo = app.name; est.msg = "";
     timer = setTimeout(proximo, MINUTO);
   });
+  // tempo de jogo: o mesmo jogo ate a pessoa parar, contando so minuto que passou de verdade
+  const minuto = seguro(() => {
+    if (parou || mudou()) return;
+    est.min++;
+    timer = setTimeout(minuto, 60000);
+  });
   let voltas = 0;
   const comecar = seguro(async () => {
     if (parou) return;
-    const tem = achar(), eu = tem && contas.getCurrentUser();
+    const tem = achar(), eu = tem && contaAgora();
+    if (antes.preso && antes.conta && (eu ? eu !== antes.conta : naEntrada())) {
+      est.conta = antes.conta; est.ids = [...(antes.ids || [])]; est.min = antes.min || 0; est.feitos = est.ids.length;
+      return acabar("erro", eu ? "A conta do Discord mudou, então parei." : "A conta saiu do Discord, então parei. Veja se está tudo certo com ela antes de continuar.");
+    }
     if (!eu) {
       if (++voltas >= LIMITE) return acabar("erro", tem ? "Entre na sua conta do Discord e comece de novo." : "Não funciona nesta versão do Discord.");
       est.msg = tem ? "Entre na sua conta do Discord." : "Esperando o Discord carregar.";
       timer = setTimeout(comecar, ESPERA);
       return;
     }
-    est.conta = String(eu.id);
-    if (antes.conta === est.conta) est.ids = [...antes.ids];
+    est.conta = eu;
+    if (antes.conta === est.conta) { est.ids = [...(antes.ids || [])]; est.min = antes.min || 0; }
     est.feitos = est.ids.length;
     est.msg = "Pegando a lista de jogos.";
     const r = await api.get({ url: "/applications/detectable" });
-    if (parou) return;
-    const vistos = new Set(est.ids);
+    if (parou || mudou()) return;
+    vigia = setInterval(() => { try { if (!parou) mudou(); } catch {} }, 2000);
+    const vistos = new Set(modo === "tempo" ? [] : est.ids);
     const lista = (Array.isArray(r?.body) ? r.body : []).filter((a) => a?.id && a.name && !vistos.has(a.id) && vistos.add(a.id));
     if (!lista.length) return acabar("erro", "O Discord não mandou a lista de jogos.");
+    if (modo === "tempo") {
+      por(lista[Math.floor(Math.random() * lista.length)]);
+      est.fase = "rodando"; est.jogo = atual.jogo.name; est.msg = "";
+      timer = setTimeout(minuto, 60000);
+      return;
+    }
     while (lista.length && fila.length < TOTAL - est.feitos) fila.push(lista.splice(Math.floor(Math.random() * lista.length), 1)[0]);
     est.total = est.feitos + fila.length;
     await proximo();
   });
 
   window.__fvInsignias = {
+    modo,
     estado: () => ({ ...est, ids: [...est.ids] }),
-    parar() { parou = true; clearTimeout(timer); try { tirar(); } catch {} delete window.__fvInsignias; },
+    parar() { parou = true; clearTimeout(timer); clearInterval(vigia); try { tirar(); } catch {} delete window.__fvInsignias; },
   };
   comecar();
 })();
@@ -383,7 +414,7 @@ def init_fonts(root):
 ICON_PNG = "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"
 
 # ---------- atualização (igual aos outros apps) ----------
-APP_VERSION = "1.0.7"
+APP_VERSION = "1.0.8"
 # onde ficam as versões novas (repositório público no GitHub). Vazio = não procura atualização.
 UPDATE_BASE = "https://raw.githubusercontent.com/Samufado/fake-voice/main/"
 # de onde vem a versão nova: o site, sem cache. Se o site cair, lê o versao.json do GitHub.
@@ -1258,18 +1289,25 @@ DICAS = {"desligado": "Escolha um dos dois jeitos abaixo.", "abrindo": "Pode lev
          "ligado": "Painel ligado. Deixe o Fake Voice aberto."}
 
 
+# A aba saiu do ar na 1.0.8: a conta do teste caiu no meio da rodada. Só volta depois de um teste que termine bem.
+INS_NO_AR = False
 # aba Insígnias: a situação de cada fase e a cor da luz
 INS_ESTADOS = {"parado": ("Parado", FAINT), "abrindo": ("Abrindo o Discord…", YELLOW), "procurando": ("Preparando…", YELLOW),
                "rodando": ("Jogando", GREEN), "fim": ("Terminou", GREEN), "erro": ("Parou", YELLOW)}
 INS_ATIVAS = ("abrindo", "procurando", "rodando")
 INS_DICA = "Escolha o Discord e clique em Começar."
-INS_TEXTO = ("Mostra 100 jogos diferentes no seu perfil, um por minuto, pra tentar ganhar a insígnia de variedade de jogos. "
-             "Leva cerca de 1h40.")
-INS_ANTES = ("Feche os jogos abertos. Enquanto roda, seus amigos veem os jogos passando no seu perfil. "
+INS_MODOS = (("variedade", "Variedade"), ("tempo", "Tempo de jogo"))
+INS_TEXTO = {"variedade": (
+             "Mostra 100 jogos diferentes no seu perfil, um por minuto, pra tentar ganhar a insígnia de variedade de jogos. "
+             "Leva cerca de 1h40."),
+             "tempo": "Mostra um jogo só no seu perfil e soma o tempo que passar de verdade, pra tentar ganhar a insígnia de "
+                      "tempo de jogo. Pare quando quiser."}
+INS_ANTES = ("No Discord, em Configurações, Dados e privacidade, deixe ligado o uso de dados pra personalizar a sua experiência: "
+             "sem isso não conta. Feche os jogos abertos. Enquanto roda, seus amigos veem os jogos passando no seu perfil. "
              "Deixe o Fake Voice e o Discord abertos: se parar no meio, dá pra continuar de onde estava até fechar o Fake Voice.")
 INS_AVISOS = (
     "Simular jogos é contra os Termos do Discord e pode dar ban. Teste primeiro em uma conta secundária.",
-    "Não é garantido: quem dá a insígnia é o Discord, e pode levar 24 horas ou mais pra aparecer.",
+    "Não é garantido: o Discord ainda não liberou essas insígnias pra todo mundo, e podem levar 24 horas ou mais pra aparecer.",
 )
 
 
@@ -1287,6 +1325,23 @@ def ler_insignias():
 
 
 # ---------- ligar sozinho ----------
+def programas_abertos():
+    """O caminho de cada programa aberto (os que o Windows deixa ver)."""
+    k, ids, n = ctypes.WinDLL("kernel32"), (ctypes.c_uint32 * 8192)(), ctypes.c_uint32()
+    k.OpenProcess.restype = ctypes.c_void_p
+    if not k.K32EnumProcesses(ids, ctypes.sizeof(ids), ctypes.byref(n)):
+        return []
+    saiu = []
+    for pid in ids[:n.value // 4]:
+        h = k.OpenProcess(0x1000, False, pid)          # só consultar
+        if h:
+            nome, tam = ctypes.create_unicode_buffer(1024), ctypes.c_uint32(1024)
+            if k.QueryFullProcessImageNameW(ctypes.c_void_p(h), 0, nome, ctypes.byref(tam)):
+                saiu.append(nome.value)
+            k.CloseHandle(ctypes.c_void_p(h))
+    return saiu
+
+
 class Discord:
     """Um dos Discords que existem pra PC. Cada um tem pasta, programa e endereço próprios."""
 
@@ -1304,6 +1359,19 @@ class Discord:
             return None
         pastas.sort(key=lambda p: ver_tuple(p[4:]), reverse=True)
         return next((e for e in (os.path.join(base, p, self.exe) for p in pastas) if os.path.isfile(e)), None)
+
+    # O Phoenix é o Discord novo: um programa sem página web, onde nenhum script roda. Ele fica instalado junto do
+    # clássico (pastas phoenix-2.x e app-1.x), com o mesmo nome de programa. O Fake Voice abre sempre o clássico.
+    def phoenix_instalado(self):
+        try:
+            return any(p.startswith("phoenix-") for p in os.listdir(
+                os.path.join(os.environ.get("LOCALAPPDATA") or "", self.pasta)))
+        except OSError:
+            return False
+
+    def phoenix_aberto(self):
+        fim = re.compile(rf"\\{self.pasta}\\phoenix-[\d.]+\\{re.escape(self.exe)}$", re.I)
+        return any(fim.search(c) for c in programas_abertos())
 
     def aberto(self):
         r = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {self.exe}", "/NH", "/FO", "CSV"], capture_output=True,
@@ -1362,7 +1430,7 @@ class Automatico(threading.Thread):
         self.js = self.ins_js = None
         self.voz = self.ins = False             # o que a pessoa quer ligado
         self.repor = False                      # pediram o painel de novo (fecharam no X)
-        self.ins_feitos = {}                    # jogos que já contaram: {"conta", "ids"}
+        self.ins_feitos = {}                    # jogos que já contaram: {"conta", "ids", "min", "modo"}
         self._ins_na_pagina = False
         self.acorda = threading.Event()
         self.cv = threading.Condition()
@@ -1492,7 +1560,8 @@ class Automatico(threading.Thread):
                     self._js(sessao, "window.__fvInsignias && window.__fvInsignias.parar()")
                     self._ins_na_pagina = False
                 return
-            if not self._js(sessao, "!!window.__fvInsignias"):        # 1ª vez, ou a página recarregou: segue de onde parou
+            modo = json.dumps(self.ins_feitos.get("modo", "variedade"))
+            if not self._js(sessao, f"window.__fvInsignias?.modo === {modo} || !!window.__fvInsignias?.parar()"):        # 1ª vez, ou a página recarregou: segue de onde parou
                 self._js(sessao, f"window.__fvInsFeitos = {json.dumps(self.ins_feitos)};\n{self.ins_js}")
             self._ins_na_pagina = True
             e = json.loads(self._js(sessao, "JSON.stringify(window.__fvInsignias.estado())"))
@@ -1500,7 +1569,7 @@ class Automatico(threading.Thread):
             log_fv(f"Insígnias: {type(erro).__name__}: {erro}")
             e = {"fase": "erro", "msg": "Não funciona nesta versão do Discord."}
         if e.get("conta"):
-            self.ins_feitos = {"conta": e["conta"], "ids": e["ids"]}
+            self.ins_feitos = {k: e[k] for k in ("conta", "ids", "min", "modo")} | {"preso": True}
         if e["fase"] in ("fim", "erro"):
             self.ins = False
             self.acorda.set()                       # já tira da página
@@ -1511,6 +1580,9 @@ class Automatico(threading.Thread):
         fim = f"O {nome} fechou ou se atualizou. Pra usar de novo, é só ligar outra vez."
         try:
             exe = self.discord.achar()
+            if not exe and self.discord.phoenix_instalado():
+                raise RuntimeError(f"O {nome} deste PC só tem a versão nova (Phoenix), e o Fake Voice só funciona na clássica. "
+                                   "Escolha outro.")
             if not exe:
                 raise RuntimeError(f"Não achei o {nome} neste PC. Escolha outro ou use o Copiar script.")
             self.avisar("abrindo", f"Abrindo o {nome}...")
@@ -1518,7 +1590,9 @@ class Automatico(threading.Thread):
             self._abrir(exe)
             self._vigiar()
         except ConnectionError:
-            pass
+            if self.discord.phoenix_aberto():
+                fim = (f"O {nome} passou pra versão nova (Phoenix), onde o Fake Voice não funciona. Ligue outra vez "
+                       "e não clique em atualizar no Discord.")
         except (RuntimeError, OSError, subprocess.SubprocessError) as e:
             fim = str(e)
             log_fv(f"Ligar sozinho: {type(e).__name__}: {e}")
@@ -1639,6 +1713,8 @@ class App(tk.Tk):
         g = "g_app"
         self.tabs = []
         for key, nome in (("main", "Início"), ("ins", "Insígnias"), ("perfil", "Perfil")):
+            if key == "ins" and not INS_NO_AR:
+                continue
             tab = T(nome, MUTED, F_LABEL, group=g)
             self._link(tab, lambda k=key: self.show(k))
             self.tabs.append((key, tab))
@@ -1672,8 +1748,9 @@ class App(tk.Tk):
         self.ins_trilho = sky.create_line(0, 0, 0, 0, fill=LINE, width=S(6), capstyle="round", tags=("ui", g))
         self.ins_barra = sky.create_line(0, 0, 0, 0, fill=ACCENT, width=S(6), capstyle="round", tags=("ui", g))
         self.ins_parte = 0.0
-        self.ins_titulo = T("Variedade de jogos", TEXT, F_LABEL, group=g)
-        self.ins_texto = T(INS_TEXTO, MUTED, F_BODY, wrap=True, group=g)
+        self.ins_modo = Escolha(sky, INS_MODOS, "variedade", self._ins_trocar)
+        self.w_ins_modo = self._float(self.ins_modo, g)
+        self.ins_texto = T(INS_TEXTO["variedade"], MUTED, F_BODY, wrap=True, group=g)
         self.ins_btn = Button(sky, "Começar", self._ins_clique)
         self.w_ins_btn = self._float(self.ins_btn, g)
         self.ins_a_title = T("Antes de começar", TEXT, F_LABEL, group=g)
@@ -1788,7 +1865,8 @@ class App(tk.Tk):
             y = cartao(top, y + S(3) + p)
             top = y
             win(self.w_escolha, ix + iw - self.escolha.total, top + p - S(4), self.escolha.total, S(28))
-            y = self.ins_texto.place(ix, self.ins_titulo.place(ix, top + p) + S(8), iw) + S(12)
+            win(self.w_ins_modo, ix, top + p - S(4), self.ins_modo.total, S(28))
+            y = self.ins_texto.place(ix, top + p + S(34), iw) + S(12)
             win(self.w_ins_btn, ix - S(4), y, iw + S(8), S(48))
             y = cartao(top, y + S(48) + p - S(4))
             top = y
@@ -1868,7 +1946,11 @@ class App(tk.Tk):
         except (OSError, subprocess.SubprocessError):
             aberto = True
         if aberto:
-            self._perguntar(f"O {d.nome} vai reiniciar", "Se você estiver em uma call nele, vai sair dela.",
+            texto = "Se você estiver em uma call nele, vai sair dela."
+            if d.phoenix_aberto():
+                texto = ("Você está na versão nova do Discord (Phoenix), e o Fake Voice só funciona na clássica. Ele vai abrir "
+                         "a clássica, que pode pedir pra você entrar na conta. " + texto)
+            self._perguntar(f"O {d.nome} vai reiniciar", texto,
                             "Reiniciar", fazer)
         else:
             fazer()
@@ -1919,11 +2001,25 @@ class App(tk.Tk):
         self.write(dado, {"fim": YELLOW, "ligado": GREEN}.get(tipo, MUTED), 15)
 
     # ---------- insígnias ----------
+    def _ins_tem(self):
+        """Já tem andamento guardado no modo escolhido?"""
+        return bool(self.ins_feitos.get("min" if self.ins_modo.atual == "tempo" else "ids"))
+
+    def _ins_trocar(self, modo):
+        if self.ins_fase in INS_ATIVAS:
+            return False
+        self.ins_modo.atual = modo
+        self.ins_texto.config(text=INS_TEXTO[modo])
+        self.ins_parte = 0.0
+        feitos = len(self.ins_feitos.get("ids", ()))
+        self._ins_mostrar("parado", INS_DICA, feitos, 100)
+        return True
+
     def _ins_clique(self):
         if self.ins_fase in INS_ATIVAS:
             if self.auto is not None:
                 self.auto.parar_insignias()
-            self._ins_mostrar("parado", "Parado. Clique em Continuar pra seguir de onde estava." if self.ins_feitos.get("ids")
+            self._ins_mostrar("parado", "Parado. Clique em Continuar pra seguir de onde estava." if self._ins_tem()
                               else INS_DICA)
         else:
             self._com_discord(self._ins_ligar)
@@ -1937,21 +2033,26 @@ class App(tk.Tk):
             self._ins_diz(f"Não deu pra ler o script: {e}", YELLOW)
             return
         if self.ins_fase == "fim":
-            self.ins_feitos = {}            # terminou os 100: começa outra leva
+            self.ins_feitos = {**self.ins_feitos, "ids": []}            # terminou os 100: começa outra leva
         auto, novo = self._auto_pegar()
         self._ins_mostrar("abrindo" if novo else "procurando", "Pode levar alguns segundos.")
-        auto.ligar_insignias(js, self.ins_feitos)
+        auto.ligar_insignias(js, {**self.ins_feitos, "modo": self.ins_modo.atual})
         if novo:
             auto.start()
 
     def _ins_evento(self, e):
         if self.ins_fase not in INS_ATIVAS:
             return                          # chegou atrasado: a pessoa já parou
+        tempo_de_jogo = self.ins_modo.atual == "tempo"
+        if e.get("modo", self.ins_modo.atual) != self.ins_modo.atual:
+            return                          # ainda é do modo anterior
         if e.get("conta"):
-            self.ins_feitos = {"conta": e["conta"], "ids": e["ids"]}
+            self.ins_feitos = {k: e[k] for k in ("conta", "ids", "min")}
         feitos, total = e.get("feitos", 0), e.get("total", 0)
         texto = e.get("msg", "")
-        if e["fase"] == "rodando":
+        if e["fase"] == "rodando" and tempo_de_jogo:
+            texto = f"Agora: {e['jogo'][:40]}. Pare quando quiser."
+        elif e["fase"] == "rodando":
             falta = total - feitos
             tempo = f"{falta // 60}h{falta % 60:02d}" if falta >= 60 else f"{falta} min"
             texto = f"Agora: {e['jogo'][:40]}. Faltam cerca de {tempo}."
@@ -1964,11 +2065,16 @@ class App(tk.Tk):
         nome, cor = INS_ESTADOS[fase]
         self.ins_estado.config(text=nome)
         self.sky.itemconfig(self.ins_luz, fill=cor)
-        if total:
+        self.ins_modo.set_enabled(fase not in INS_ATIVAS)
+        if self.ins_modo.atual == "tempo":
+            m = self.ins_feitos.get("min", 0)
+            self.ins_conta.config(text=f"{m // 60}h{m % 60:02d}")
+            self.ins_parte = 0.0
+        elif total:
             self.ins_conta.config(text=f"{feitos} de {total}")
             self.ins_parte = feitos / total
         ativa = fase in INS_ATIVAS
-        rotulo = "Parar" if ativa else "Continuar" if self.ins_feitos.get("ids") and fase != "fim" else "Começar"
+        rotulo = "Parar" if ativa else "Continuar" if self._ins_tem() and fase != "fim" else "Começar"
         if self.ins_btn.text != rotulo:
             self.ins_btn.set_label(rotulo, "ghost" if ativa else "primary")
         self._ins_diz(texto, YELLOW if fase == "erro" else GREEN if fase == "fim" else MUTED)

@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.7",
-  "arquivo": "versoes/FakeVoice-1.0.7.pyw",
-  "sha256": "129b448d6a45abcbd20e2205f75584ecb7be162f7f30071f17274d3980f92049",
-  "novidades": "Nova aba Insígnias (em teste): mostra 100 jogos no seu perfil pra tentar ganhar a insígnia de variedade de jogos. Leia os avisos antes de usar.",
-  "data": "2026-12-25"
+  "versao": "1.0.8",
+  "arquivo": "versoes/FakeVoice-1.0.8.pyw",
+  "sha256": "8185c7093ca323f4a4965eca50b6e4414ae88c978a2eb5143fb2130a77150d96",
+  "novidades": "A aba Insígnias saiu do ar por enquanto: uma conta de teste caiu no meio. Se você tem a versão nova do Discord (Phoenix), o app agora avisa e abre a clássica.",
+  "data": "2026-12-26"
 }
