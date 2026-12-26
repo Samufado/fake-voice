@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.6",
-  "arquivo": "versoes/FakeVoice-1.0.6.pyw",
-  "sha256": "f733a6a17bf3bac45f03f3f2083921606332356f934a7982dc9c43357cee8a05",
-  "novidades": "Ajustes no visual do app e do painel",
-  "data": "2026-12-23"
+  "versao": "1.0.7",
+  "arquivo": "versoes/FakeVoice-1.0.7.pyw",
+  "sha256": "129b448d6a45abcbd20e2205f75584ecb7be162f7f30071f17274d3980f92049",
+  "novidades": "Nova aba Insígnias (em teste): mostra 100 jogos no seu perfil pra tentar ganhar a insígnia de variedade de jogos. Leia os avisos antes de usar.",
+  "data": "2026-12-25"
 }

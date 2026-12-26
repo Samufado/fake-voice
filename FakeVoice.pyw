@@ -2,7 +2,7 @@
 Fake Voice: faz você aparecer mutado ou ensurdecido numa call do Discord.
 
 Duas opções: copiar o script pra colar no console, ou "Ligar sozinho", que abre o Discord (normal, PTB ou Canary) com o painel dentro
-(classe Automatico). Nenhuma das duas muda arquivo do Discord, lê o token ou deixa porta aberta no PC.
+(classe Automatico). A aba Insígnias usa o mesmo caminho pra mostrar jogos no perfil (insignias.js). Nada disso muda arquivo do Discord, lê o token ou deixa porta aberta no PC.
 A internet é usada só pra conferir a key e procurar versão nova.
 
 As telas Ativar key, Perfil, Atualizando e Erro são as mesmas dos outros apps (Mira, ZTK Otimizador e CL).
@@ -26,8 +26,8 @@ import tkinter.font as tkfont
 import urllib.error
 import urllib.request
 
-# No projeto fica None e o app lê o fakevoice.js do lado. O gerar_pacote.py põe o texto do fakevoice.js aqui
-# dentro: assim a atualização automática, que troca um arquivo só, leva o script novo junto.
+# No projeto ficam None e o app lê o fakevoice.js e o insignias.js do lado. O montar.py põe o texto deles aqui
+# dentro: assim a atualização automática, que troca um arquivo só, leva os scripts novos junto.
 SCRIPT_JS = r'''/* Fake Voice
    Muda só o que os outros veem (mutado/ensurdecido). NAO desliga o microfone. */
 (() => {
@@ -217,6 +217,112 @@ SCRIPT_JS = r'''/* Fake Voice
   window.__fakeVoice = { desligar };
 })();
 '''
+INSIGNIAS_JS = r'''/* Fake Voice: insignia de variedade de jogos.
+   Mostra um jogo por vez, 1 minuto cada, ate chegar em 100. Nao mexe na conta nem le o token. */
+(() => {
+  if (window.__fvInsignias) return;
+  const TOTAL = 100, MINUTO = 61000, ESPERA = 2000, LIMITE = 150;   // LIMITE x ESPERA = 5 min pra pessoa entrar na conta
+  const antes = window.__fvInsFeitos || {};      // de onde parou (o Fake Voice guarda): { conta, ids }
+  delete window.__fvInsFeitos;
+  const est = { fase: "procurando", feitos: 0, total: TOTAL, jogo: "", msg: "Esperando o Discord carregar.", conta: "", ids: [] };
+  let timer = null, parou = false, atual = null, api, jogos, fluxo, contas;
+
+  const parte = (e, ...nomes) => {
+    // o modulo de idiomas responde qualquer nome: o "__fvNada" serve pra descobrir ele e pular
+    try { return !!e && typeof e === "object" && e.__fvNada === undefined && nomes.every((n) => typeof e[n] === "function"); }
+    catch { return false; }
+  };
+  function achar() {
+    const reqs = [];
+    window.webpackChunkdiscord_app.push([[Symbol()], {}, (r) => { reqs.push(r); }]);
+    window.webpackChunkdiscord_app.pop();
+    for (const mod of reqs.flatMap((r) => Object.values(r?.c || {}))) {
+      let exps;
+      try { exps = Object.values(mod?.exports || {}); } catch { continue; }
+      for (const e of exps) {
+        if (!api && parte(e, "get", "post", "put", "patch", "del")) api = e;
+        if (!jogos && parte(e, "getRunningGames", "getGameForPID")) jogos = e;
+        if (!fluxo && parte(e, "dispatch", "flushWaitQueue")) fluxo = e;
+        if (!contas && parte(e, "getCurrentUser", "getUser")) contas = e;
+      }
+    }
+    return api && jogos && fluxo && contas;
+  }
+
+  // ---------- jogo falso na tela ----------
+  function por(app) {
+    const nome = app.name, pid = 1000 + Math.floor(Math.random() * 30000), start = Date.now();
+    const exe = (app.executables?.find((x) => x.os === "win32")?.name || nome.replace(/[\/\\:*?"<>|]/g, "") + ".exe").replace(">", "");
+    const jogo = { cmdLine: `C:\\Program Files\\${nome}\\${exe}`, exeName: exe, exePath: `c:/program files/${nome.toLowerCase()}/${exe}`,
+      hidden: false, isLauncher: false, id: app.id, name: nome, pid, pidPath: [pid], processName: nome, start };
+    const reais = jogos.getRunningGames();
+    atual = { jogo, proprios: ["getRunningGames", "getGameForPID"].map((n) => [n, Object.getOwnPropertyDescriptor(jogos, n)]) };
+    jogos.getRunningGames = () => [jogo];
+    jogos.getGameForPID = (p) => (p === pid ? jogo : undefined);
+    fluxo.dispatch({ type: "RUNNING_GAMES_CHANGE", removed: reais, added: [jogo], games: [jogo] });
+    fluxo.dispatch({ type: "LOCAL_ACTIVITY_UPDATE", socketId: "fv-insignias", pid,
+      activity: { application_id: app.id, name: nome, type: 0, timestamps: { start } } });
+  }
+  function tirar() {
+    if (!atual) return;
+    const { jogo, proprios } = atual;
+    atual = null;
+    for (const [n, d] of proprios) { delete jogos[n]; if (d) Object.defineProperty(jogos, n, d); }
+    const reais = jogos.getRunningGames();
+    fluxo.dispatch({ type: "LOCAL_ACTIVITY_UPDATE", socketId: "fv-insignias", pid: jogo.pid, activity: null });
+    fluxo.dispatch({ type: "RUNNING_GAMES_CHANGE", removed: [jogo], added: reais, games: reais });
+  }
+
+  // ---------- andamento ----------
+  function acabar(fase, msg) {
+    clearTimeout(timer);
+    try { tirar(); } catch {}
+    est.fase = fase; est.msg = msg; est.jogo = "";
+  }
+  const seguro = (f) => async () => {
+    try { await f(); } catch (e) { if (!parou) acabar("erro", "O Discord recusou: " + (e?.message || e?.status || "erro desconhecido")); }
+  };
+  let fila = [];
+  const proximo = seguro(() => {
+    if (parou) return;
+    if (atual) { est.ids.push(atual.jogo.id); est.feitos = est.ids.length; tirar(); }
+    const app = fila.shift();
+    if (est.feitos >= est.total || !app) return acabar("fim", "");
+    por(app);
+    est.fase = "rodando"; est.jogo = app.name; est.msg = "";
+    timer = setTimeout(proximo, MINUTO);
+  });
+  let voltas = 0;
+  const comecar = seguro(async () => {
+    if (parou) return;
+    const tem = achar(), eu = tem && contas.getCurrentUser();
+    if (!eu) {
+      if (++voltas >= LIMITE) return acabar("erro", tem ? "Entre na sua conta do Discord e comece de novo." : "Não funciona nesta versão do Discord.");
+      est.msg = tem ? "Entre na sua conta do Discord." : "Esperando o Discord carregar.";
+      timer = setTimeout(comecar, ESPERA);
+      return;
+    }
+    est.conta = String(eu.id);
+    if (antes.conta === est.conta) est.ids = [...antes.ids];
+    est.feitos = est.ids.length;
+    est.msg = "Pegando a lista de jogos.";
+    const r = await api.get({ url: "/applications/detectable" });
+    if (parou) return;
+    const vistos = new Set(est.ids);
+    const lista = (Array.isArray(r?.body) ? r.body : []).filter((a) => a?.id && a.name && !vistos.has(a.id) && vistos.add(a.id));
+    if (!lista.length) return acabar("erro", "O Discord não mandou a lista de jogos.");
+    while (lista.length && fila.length < TOTAL - est.feitos) fila.push(lista.splice(Math.floor(Math.random() * lista.length), 1)[0]);
+    est.total = est.feitos + fila.length;
+    await proximo();
+  });
+
+  window.__fvInsignias = {
+    estado: () => ({ ...est, ids: [...est.ids] }),
+    parar() { parou = true; clearTimeout(timer); try { tirar(); } catch {} delete window.__fvInsignias; },
+  };
+  comecar();
+})();
+'''
 
 # ---------- cores ----------
 BG = "#020203"          # espaço: preto
@@ -277,7 +383,7 @@ def init_fonts(root):
 ICON_PNG = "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"
 
 # ---------- atualização (igual aos outros apps) ----------
-APP_VERSION = "1.0.6"
+APP_VERSION = "1.0.7"
 # onde ficam as versões novas (repositório público no GitHub). Vazio = não procura atualização.
 UPDATE_BASE = "https://raw.githubusercontent.com/Samufado/fake-voice/main/"
 # de onde vem a versão nova: o site, sem cache. Se o site cair, lê o versao.json do GitHub.
@@ -1152,11 +1258,32 @@ DICAS = {"desligado": "Escolha um dos dois jeitos abaixo.", "abrindo": "Pode lev
          "ligado": "Painel ligado. Deixe o Fake Voice aberto."}
 
 
-def ler_script():
-    if SCRIPT_JS is not None:
-        return SCRIPT_JS
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fakevoice.js"), encoding="utf-8") as f:
+# aba Insígnias: a situação de cada fase e a cor da luz
+INS_ESTADOS = {"parado": ("Parado", FAINT), "abrindo": ("Abrindo o Discord…", YELLOW), "procurando": ("Preparando…", YELLOW),
+               "rodando": ("Jogando", GREEN), "fim": ("Terminou", GREEN), "erro": ("Parou", YELLOW)}
+INS_ATIVAS = ("abrindo", "procurando", "rodando")
+INS_DICA = "Escolha o Discord e clique em Começar."
+INS_TEXTO = ("Mostra 100 jogos diferentes no seu perfil, um por minuto, pra tentar ganhar a insígnia de variedade de jogos. "
+             "Leva cerca de 1h40.")
+INS_ANTES = ("Feche os jogos abertos. Enquanto roda, seus amigos veem os jogos passando no seu perfil. "
+             "Deixe o Fake Voice e o Discord abertos: se parar no meio, dá pra continuar de onde estava até fechar o Fake Voice.")
+INS_AVISOS = (
+    "Simular jogos é contra os Termos do Discord e pode dar ban. Teste primeiro em uma conta secundária.",
+    "Não é garantido: quem dá a insígnia é o Discord, e pode levar 24 horas ou mais pra aparecer.",
+)
+
+
+def _ler_js(nome):
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), nome), encoding="utf-8") as f:
         return f.read()
+
+
+def ler_script():
+    return SCRIPT_JS if SCRIPT_JS is not None else _ler_js("fakevoice.js")
+
+
+def ler_insignias():
+    return INSIGNIAS_JS if INSIGNIAS_JS is not None else _ler_js("insignias.js")
 
 
 # ---------- ligar sozinho ----------
@@ -1221,7 +1348,7 @@ def gravar_escolha(chave):
 
 
 class Automatico(threading.Thread):
-    """Abre o Discord escolhido e põe o painel nele, sem console.
+    """Abre o Discord escolhido e põe nele o painel (voz) e/ou as insígnias (ins), sem console.
 
     A conversa é por dois canais (pipes) que só este processo e o Discord têm: nenhuma porta fica aberta no PC.
     Não muda arquivo do Discord e não lê o token. Quando o canal fecha, o Discord fecha junto.
@@ -1229,13 +1356,30 @@ class Automatico(threading.Thread):
     EXTRA = ()          # só os testes usam
     PAINEL = '!!document.getElementById("fv-control-panel")'
 
-    def __init__(self, discord, js, avisar):
+    def __init__(self, discord, avisar):
         super().__init__(daemon=True)
-        self.discord, self.js, self.avisar = discord, js, avisar       # avisar(tipo, texto): "abrindo", "ligado" ou "fim"
-        self.repor = threading.Event()          # pediram o painel de novo (fecharam no X)
+        self.discord, self.avisar = discord, avisar     # avisar(tipo, dado): "abrindo", "ligado", "fim" (texto) ou "ins" (dict)
+        self.js = self.ins_js = None
+        self.voz = self.ins = False             # o que a pessoa quer ligado
+        self.repor = False                      # pediram o painel de novo (fecharam no X)
+        self.ins_feitos = {}                    # jogos que já contaram: {"conta", "ids"}
+        self._ins_na_pagina = False
+        self.acorda = threading.Event()
         self.cv = threading.Condition()
         self.respostas, self.vivo, self.n = {}, True, 0
         self.w = self.r = self.proc = None
+
+    def ligar_voz(self, js):
+        self.js, self.voz, self.repor = js, True, True
+        self.acorda.set()
+
+    def ligar_insignias(self, js, feitos):
+        self.ins_js, self.ins_feitos, self.ins = js, feitos, True
+        self.acorda.set()
+
+    def parar_insignias(self):
+        self.ins = False
+        self.acorda.set()
 
     def _abrir(self, exe):
         import _winapi
@@ -1310,34 +1454,61 @@ class Automatico(threading.Thread):
         return None
 
     def _vigiar(self):
-        """Põe o painel e, se o Discord recarregar a página, põe de novo."""
-        sessao, ligado, fim = None, False, time.time() + 120
+        """Põe o que foi pedido e, se o Discord recarregar a página, põe de novo."""
+        sessao, pronto, fim = None, False, time.time() + 120
         while True:
             try:
                 sessao = sessao or self._pagina()
                 if sessao and self._js(sessao, "!!(document.body && window.webpackChunkdiscord_app)"):
-                    pediu = self.repor.is_set()
-                    self.repor.clear()
-                    if pediu or not self._js(sessao, "!!window.__fvAuto"):
-                        if not self._js(sessao, self.PAINEL):       # já na tela: não mexe nas chaves
-                            self._js(sessao, self.js + "\n;window.__fvAuto = true;")
-                        if not self._js(sessao, self.PAINEL):
-                            raise RuntimeError("O painel não abriu nesta versão do Discord.")
-                        self.avisar("ligado", f"Painel ligado no {self.discord.nome}. Deixe o Fake Voice aberto.")
-                        ligado = True
+                    pronto = True
+                    if self.voz:
+                        self._por_painel(sessao)
+                    self._ver_insignias(sessao)
             except LookupError:
                 sessao = None
             except TimeoutError:            # Discord travado ou PC dormindo: tenta na próxima volta
                 pass
-            if not ligado and time.time() > fim:
+            if not pronto and time.time() > fim:
                 raise RuntimeError(f"O {self.discord.nome} demorou demais pra abrir. Tente de novo.")
-            self.repor.wait(2 if ligado else 0.5)
+            self.acorda.wait(2 if pronto else 0.5)
+            self.acorda.clear()
             if not self.vivo:
                 raise ConnectionError
 
+    def _por_painel(self, sessao):
+        pediu, self.repor = self.repor, False
+        if pediu or not self._js(sessao, "!!window.__fvAuto"):
+            if not self._js(sessao, self.PAINEL):       # já na tela: não mexe nas chaves
+                self._js(sessao, self.js + "\n;window.__fvAuto = true;")
+            if not self._js(sessao, self.PAINEL):
+                raise RuntimeError("O painel não abriu nesta versão do Discord.")
+            self.avisar("ligado", f"Painel ligado no {self.discord.nome}. Deixe o Fake Voice aberto.")
+
+    def _ver_insignias(self, sessao):
+        """Liga, acompanha ou para as insígnias. Um erro aqui não derruba o Discord nem o painel."""
+        try:
+            if not self.ins:
+                if self._ins_na_pagina:
+                    self._js(sessao, "window.__fvInsignias && window.__fvInsignias.parar()")
+                    self._ins_na_pagina = False
+                return
+            if not self._js(sessao, "!!window.__fvInsignias"):        # 1ª vez, ou a página recarregou: segue de onde parou
+                self._js(sessao, f"window.__fvInsFeitos = {json.dumps(self.ins_feitos)};\n{self.ins_js}")
+            self._ins_na_pagina = True
+            e = json.loads(self._js(sessao, "JSON.stringify(window.__fvInsignias.estado())"))
+        except (RuntimeError, TypeError, ValueError) as erro:
+            log_fv(f"Insígnias: {type(erro).__name__}: {erro}")
+            e = {"fase": "erro", "msg": "Não funciona nesta versão do Discord."}
+        if e.get("conta"):
+            self.ins_feitos = {"conta": e["conta"], "ids": e["ids"]}
+        if e["fase"] in ("fim", "erro"):
+            self.ins = False
+            self.acorda.set()                       # já tira da página
+        self.avisar("ins", e)
+
     def run(self):
         nome = self.discord.nome
-        fim = f"O {nome} fechou ou se atualizou. Pra usar de novo, clique em Ligar sozinho."
+        fim = f"O {nome} fechou ou se atualizou. Pra usar de novo, é só ligar outra vez."
         try:
             exe = self.discord.achar()
             if not exe:
@@ -1400,6 +1571,7 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.after(100, self._poll)
         self.auto = None              # o Automatico ligado, se houver
+        self.ins_fase, self.ins_feitos = "parado", {}
         self._perg_cover = None
         self.update_pending = None    # versão nova já instalada, esperando a hora de reabrir
         self._update_warned = False
@@ -1466,7 +1638,7 @@ class App(tk.Tk):
         # ----- abas -----
         g = "g_app"
         self.tabs = []
-        for key, nome in (("main", "Início"), ("perfil", "Perfil")):
+        for key, nome in (("main", "Início"), ("ins", "Insígnias"), ("perfil", "Perfil")):
             tab = T(nome, MUTED, F_LABEL, group=g)
             self._link(tab, lambda k=key: self.show(k))
             self.tabs.append((key, tab))
@@ -1486,9 +1658,27 @@ class App(tk.Tk):
         self.w_auto = self._float(self.auto_btn, g)
         self.escolha = Escolha(sky, [(d.chave, d.rotulo) for d in DISCORDS.values()], ler_escolha(), self._escolher)
         self.w_escolha = self._float(self.escolha, g)
+        sky.itemconfig(self.w_escolha, tags=(g, "g_ins"))       # a mesma escolha aparece nas duas abas
         self.copy_btn = Button(sky, "Copiar script", self.copiar, "ghost")
         self.w_copy = self._float(self.copy_btn, g)
         self.msg = T(DICAS["desligado"], MUTED, F_SMALL, wrap=True, group=g)
+
+        # ----- insígnias: situação com andamento, o botão e os avisos -----
+        g = "g_ins"
+        self.ins_luz = sky.create_oval(0, 0, 0, 0, outline="", fill=FAINT, tags=("ui", g))
+        self.ins_estado = T(INS_ESTADOS["parado"][0], TEXT, F_H2, group=g)
+        self.ins_conta = T("0 de 100", MUTED, F_VALUE, "ne", group=g)
+        self.ins_msg = T(INS_DICA, MUTED, F_SMALL, wrap=True, group=g)
+        self.ins_trilho = sky.create_line(0, 0, 0, 0, fill=LINE, width=S(6), capstyle="round", tags=("ui", g))
+        self.ins_barra = sky.create_line(0, 0, 0, 0, fill=ACCENT, width=S(6), capstyle="round", tags=("ui", g))
+        self.ins_parte = 0.0
+        self.ins_titulo = T("Variedade de jogos", TEXT, F_LABEL, group=g)
+        self.ins_texto = T(INS_TEXTO, MUTED, F_BODY, wrap=True, group=g)
+        self.ins_btn = Button(sky, "Começar", self._ins_clique)
+        self.w_ins_btn = self._float(self.ins_btn, g)
+        self.ins_a_title = T("Antes de começar", TEXT, F_LABEL, group=g)
+        self.ins_a_text = T(INS_ANTES, MUTED, F_BODY, wrap=True, group=g)
+        self.ins_avisos = [T(a, YELLOW, F_SMALL, wrap=True, group=g) for a in INS_AVISOS]
 
         # ----- ativar a key (igual aos outros apps) -----
         g = "g_key"
@@ -1517,9 +1707,10 @@ class App(tk.Tk):
         if screen != "key" and Licenca.atual is None:
             screen = "key"              # sem key válida, só a tela de ativar
         self.screen = screen
-        visible = {"key": {"g_key"}, "main": {"g_app", "g_main"}, "perfil": {"g_app", "g_perf"}}[screen]
-        for grp in ("g_key", "g_app", "g_main", "g_perf"):
-            self.sky.itemconfig(grp, state="normal" if grp in visible else "hidden")
+        visible = {"key": {"g_key"}, "main": {"g_app", "g_main"}, "ins": {"g_app", "g_ins"},
+                   "perfil": {"g_app", "g_perf"}}[screen]
+        for grp in sorted(("g_key", "g_app", "g_main", "g_ins", "g_perf"), key=lambda g: g in visible):
+            self.sky.itemconfig(grp, state="normal" if grp in visible else "hidden")    # os visíveis por último: tem item em dois
         for key, tab in self.tabs:
             tab._base = TEXT if key == screen else MUTED     # a cor que volta quando o mouse sai
             tab.config(fg=tab._base)
@@ -1576,13 +1767,35 @@ class App(tk.Tk):
             tx = x2 + S(20)
         y = tb + S(6) + S(16)
 
+        def cartao(topo, fim):
+            panels.append((px, topo, px + cw, fim, S(16)))
+            return fim + gap
+
         if self.screen == "perfil":
             self._layout_perfil(y, px, cw, ix, iw, P, gap, panels, win)
+        elif self.screen == "ins":
+            p = S(16)
+            top = y
+            y = self.ins_estado.place(ix + S(22), top + p)
+            meio = (top + p + y) / 2
+            sky.coords(self.ins_luz, ix, meio - S(5), ix + S(10), meio + S(5))
+            self.ins_conta.place(ix + iw, top + p + S(2))
+            y = self.ins_msg.place(ix, y + S(4), iw) + S(14)
+            x1, x2 = ix + S(3), ix + iw - S(3)
+            sky.coords(self.ins_trilho, x1, y, x2, y)
+            sky.coords(self.ins_barra, x1, y, x1 + (x2 - x1) * self.ins_parte, y)
+            sky.itemconfig(self.ins_barra, state="normal" if self.ins_parte else "hidden")
+            y = cartao(top, y + S(3) + p)
+            top = y
+            win(self.w_escolha, ix + iw - self.escolha.total, top + p - S(4), self.escolha.total, S(28))
+            y = self.ins_texto.place(ix, self.ins_titulo.place(ix, top + p) + S(8), iw) + S(12)
+            win(self.w_ins_btn, ix - S(4), y, iw + S(8), S(48))
+            y = cartao(top, y + S(48) + p - S(4))
+            top = y
+            y = cartao(top, self.ins_a_text.place(ix, self.ins_a_title.place(ix, top + p) + S(4), iw) + p)
+            for a in self.ins_avisos:
+                y = a.place(px, y, cw) + S(4)
         else:
-            def cartao(topo, fim):
-                panels.append((px, topo, px + cw, fim, S(16)))
-                return fim + gap
-
             p = S(16)
             top = y
             y = self.t_estado.place(ix + S(22), top + p)
@@ -1633,16 +1846,21 @@ class App(tk.Tk):
     # ---------- ligar sozinho ----------
     def _escolher(self, chave):
         d = DISCORDS[chave]
+        diz = self._ins_diz if self.screen == "ins" else self.write      # a escolha aparece nas duas abas
         if not d.achar():
-            self.write(f"Não achei o {d.nome} neste PC.", YELLOW)
+            diz(f"Não achei o {d.nome} neste PC.", YELLOW)
             return False
         gravar_escolha(chave)
-        self.write(f"O Ligar sozinho vai abrir o {d.nome}.")
+        diz(f"O Fake Voice vai abrir o {d.nome}.")
         return True
 
     def ligar_sozinho(self):
-        if self.auto is not None:
-            self.auto.repor.set()           # já ligado: só mostra o painel de novo
+        self._com_discord(self._auto_ligar)
+
+    def _com_discord(self, fazer):
+        """Chama fazer() já podendo abrir o Discord. Se ele estiver aberto por fora, pergunta antes de reiniciar."""
+        if self.auto is not None:           # já é o nosso: não precisa reabrir
+            fazer()
             return
         d = DISCORDS[self.escolha.atual]
         try:
@@ -1651,35 +1869,113 @@ class App(tk.Tk):
             aberto = True
         if aberto:
             self._perguntar(f"O {d.nome} vai reiniciar", "Se você estiver em uma call nele, vai sair dela.",
-                            "Reiniciar", self._auto_ligar)
+                            "Reiniciar", fazer)
         else:
-            self._auto_ligar()
+            fazer()
+
+    def _auto_pegar(self):
+        """O Automatico ligado, ou um novo (ainda sem começar). Devolve (automatico, é novo)."""
+        if self.auto is not None:
+            return self.auto, False
+        self.escolha.set_enabled(False)
+        self.auto = Automatico(DISCORDS[self.escolha.atual], lambda tipo, dado: self.events.put(("auto", (tipo, dado))))
+        return self.auto, True
 
     def _auto_ligar(self):
-        if self.auto is not None or Licenca.atual is None:
+        if Licenca.atual is None:
             return
         try:
             js = ler_script()
         except OSError as e:
             self.write(f"Não deu pra ler o script: {e}", YELLOW)
             return
-        self.auto_btn.set_label("Abrindo...", enabled=False)
-        self.escolha.set_enabled(False)
-        self.auto = Automatico(DISCORDS[self.escolha.atual], js, lambda tipo, texto: self.events.put(("auto", (tipo, texto))))
-        self.auto.start()
+        auto, novo = self._auto_pegar()
+        if self._estado == "desligado":
+            self.auto_btn.set_label("Abrindo...", enabled=False)
+        auto.ligar_voz(js)
+        if novo:
+            auto.start()
 
     def _auto_evento(self, d):
-        tipo, texto = d
+        tipo, dado = d
+        if tipo == "ins":
+            self._ins_evento(dado)
+            return
+        voz = self.auto is not None and self.auto.voz
+        if tipo == "fim":
+            self.auto = None
+            self.escolha.set_enabled(True)
+            if self.ins_fase in INS_ATIVAS:
+                self._ins_mostrar("erro", dado)
+        if not voz:                         # abriu só pras insígnias: o Início continua desligado
+            return
         self._estado = "desligado" if tipo == "fim" else tipo
         self.t_estado.config(text=ESTADOS[self._estado])
         self.sky.itemconfig(self.luz, fill={"abrindo": YELLOW, "ligado": GREEN}.get(self._estado, FAINT))
         if tipo == "fim":
-            self.auto = None
             self.auto_btn.set_label("Ligar sozinho")
-            self.escolha.set_enabled(True)
         elif tipo == "ligado":
             self.auto_btn.set_label("Mostrar painel")
-        self.write(texto, {"fim": YELLOW, "ligado": GREEN}.get(tipo, MUTED), 15)
+        self.write(dado, {"fim": YELLOW, "ligado": GREEN}.get(tipo, MUTED), 15)
+
+    # ---------- insígnias ----------
+    def _ins_clique(self):
+        if self.ins_fase in INS_ATIVAS:
+            if self.auto is not None:
+                self.auto.parar_insignias()
+            self._ins_mostrar("parado", "Parado. Clique em Continuar pra seguir de onde estava." if self.ins_feitos.get("ids")
+                              else INS_DICA)
+        else:
+            self._com_discord(self._ins_ligar)
+
+    def _ins_ligar(self):
+        if Licenca.atual is None:
+            return
+        try:
+            js = ler_insignias()
+        except OSError as e:
+            self._ins_diz(f"Não deu pra ler o script: {e}", YELLOW)
+            return
+        if self.ins_fase == "fim":
+            self.ins_feitos = {}            # terminou os 100: começa outra leva
+        auto, novo = self._auto_pegar()
+        self._ins_mostrar("abrindo" if novo else "procurando", "Pode levar alguns segundos.")
+        auto.ligar_insignias(js, self.ins_feitos)
+        if novo:
+            auto.start()
+
+    def _ins_evento(self, e):
+        if self.ins_fase not in INS_ATIVAS:
+            return                          # chegou atrasado: a pessoa já parou
+        if e.get("conta"):
+            self.ins_feitos = {"conta": e["conta"], "ids": e["ids"]}
+        feitos, total = e.get("feitos", 0), e.get("total", 0)
+        texto = e.get("msg", "")
+        if e["fase"] == "rodando":
+            falta = total - feitos
+            tempo = f"{falta // 60}h{falta % 60:02d}" if falta >= 60 else f"{falta} min"
+            texto = f"Agora: {e['jogo'][:40]}. Faltam cerca de {tempo}."
+        elif e["fase"] == "fim":
+            texto = "Os jogos já passaram. A insígnia pode levar 24 horas ou mais pra aparecer."
+        self._ins_mostrar(e["fase"], texto, feitos, total)
+
+    def _ins_mostrar(self, fase, texto, feitos=None, total=None):
+        self.ins_fase = fase
+        nome, cor = INS_ESTADOS[fase]
+        self.ins_estado.config(text=nome)
+        self.sky.itemconfig(self.ins_luz, fill=cor)
+        if total:
+            self.ins_conta.config(text=f"{feitos} de {total}")
+            self.ins_parte = feitos / total
+        ativa = fase in INS_ATIVAS
+        rotulo = "Parar" if ativa else "Continuar" if self.ins_feitos.get("ids") and fase != "fim" else "Começar"
+        if self.ins_btn.text != rotulo:
+            self.ins_btn.set_label(rotulo, "ghost" if ativa else "primary")
+        self._ins_diz(texto, YELLOW if fase == "erro" else GREEN if fase == "fim" else MUTED)
+
+    def _ins_diz(self, texto, cor=MUTED):
+        self.ins_msg.config(text=texto, fg=cor)
+        self._relayout()
 
     def _perguntar(self, titulo, texto, sim, acao):
         """Cartão de confirmar, no mesmo visual do cartão de erro."""
@@ -2200,7 +2496,9 @@ class App(tk.Tk):
 
     def _on_close(self):
         if self.auto is not None and self._perg_cover is None:      # X de novo com a pergunta na tela: fecha
-            self._perguntar(f"O {self.auto.discord.nome} vai fechar junto", "O painel só funciona com o Fake Voice aberto.",
+            self._perguntar(f"O {self.auto.discord.nome} vai fechar junto",
+                            "As insígnias ainda não terminaram e vão parar." if self.ins_fase in INS_ATIVAS
+                            else "O painel só funciona com o Fake Voice aberto.",
                             "Fechar os dois", self._sair)
         else:
             self._sair()
