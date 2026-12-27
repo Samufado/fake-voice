@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.14",
-  "arquivo": "versoes/FakeVoice-1.0.14.pyw",
-  "sha256": "487ff8f2a175542a6082a07b609006f8076d01b363bf0c571deda9b3729888f2",
-  "novidades": "Duas abas novas: Atividade (mostre no seu perfil um nome, textos, foto e tempo) e Personalizar (cor, fundo e efeitos do app).",
-  "data": "2026-12-26"
+  "versao": "1.0.15",
+  "arquivo": "versoes/FakeVoice-1.0.15.pyw",
+  "sha256": "7206b8a7aa40aa3e5d352fd1ac96d3ff2e290729a5101fbacb7fd1331cc467e5",
+  "novidades": "Atividade: com dois Discords abertos, ela vai pro que você escolheu no app, e a tela mostra em qual conta está.",
+  "data": "2026-12-27"
 }
