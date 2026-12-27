@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.13",
-  "arquivo": "versoes/FakeVoice-1.0.13.pyw",
-  "sha256": "f9fac536f9e06037943e38407791420764d9404ad3a7d2efb6aecc982c217fbf",
-  "novidades": "Melhorias internas no app.",
+  "versao": "1.0.14",
+  "arquivo": "versoes/FakeVoice-1.0.14.pyw",
+  "sha256": "487ff8f2a175542a6082a07b609006f8076d01b363bf0c571deda9b3729888f2",
+  "novidades": "Duas abas novas: Atividade (mostre no seu perfil um nome, textos, foto e tempo) e Personalizar (cor, fundo e efeitos do app).",
   "data": "2026-12-26"
 }
