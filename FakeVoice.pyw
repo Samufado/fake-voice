@@ -419,7 +419,7 @@ def init_fonts(root):
 ICON_PNG = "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"
 
 # ---------- atualização (igual aos outros apps) ----------
-APP_VERSION = "1.0.15"
+APP_VERSION = "1.0.16"
 # onde ficam as versões novas (repositório público no GitHub). Vazio = não procura atualização.
 UPDATE_BASE = "https://raw.githubusercontent.com/Samufado/fake-voice/main/"
 # de onde vem a versão nova: o site, sem cache. Se o site cair, lê o versao.json do GitHub.
@@ -1186,23 +1186,68 @@ class Licenca:
     def _arquivo():
         return os.path.join(APP_DIR, "licenca.json")
 
-    @classmethod
-    def ler(cls):
+    # Antes o licenca.json era regravado por cima: se o PC desligava no meio, a key sumia e o app pedia de novo
+    # (28/12/2026). Agora grava num arquivo novo e troca, e guarda uma reserva. Igual nos 4 apps (Comum\ArquivoSeguro.cs).
+    _trava = threading.RLock()     # a janela e as checagens de fundo mexem no mesmo arquivo
+    _ultimo = None                 # último conteúdo bom, com o app aberto
+
+    @staticmethod
+    def _reserva():
+        return os.path.join(APP_DIR, "licenca-reserva.json")
+
+    @staticmethod
+    def _abrir(arquivo):
+        """None se o arquivo não existir, estiver cortado ou sem key."""
         try:
-            with open(cls._arquivo(), encoding="utf-8") as f:
+            with open(arquivo, encoding="utf-8") as f:
                 d = json.load(f)
-            return d if isinstance(d, dict) else None
+            return d if isinstance(d, dict) and d.get("key") else None
         except (OSError, ValueError):
             return None
 
+    @staticmethod
+    def _trocar(arquivo, texto):
+        os.makedirs(APP_DIR, exist_ok=True)
+        novo = f"{arquivo}.{os.getpid()}.tmp"
+        try:
+            with open(novo, "w", encoding="utf-8") as f:
+                f.write(texto)
+                f.flush()
+                os.fsync(f.fileno())
+            for i in range(6):
+                try:
+                    os.replace(novo, arquivo)
+                    return
+                except PermissionError:                      # antivírus ou outra cópia do app com o arquivo aberto
+                    if i == 5:
+                        raise
+                    time.sleep(0.04)
+        finally:
+            try:
+                os.remove(novo)
+            except OSError:
+                pass
+
+    @classmethod
+    def ler(cls):
+        with cls._trava:
+            return cls._abrir(cls._arquivo()) or cls._abrir(cls._reserva()) or (dict(cls._ultimo) if cls._ultimo else None)
+
     @classmethod
     def gravar(cls, d):
-        try:
-            os.makedirs(APP_DIR, exist_ok=True)
-            with open(cls._arquivo(), "w", encoding="utf-8") as f:
-                json.dump(d, f)
-        except OSError:
-            pass
+        with cls._trava:
+            cls._ultimo = dict(d)
+            texto = json.dumps(d)
+            try:
+                cls._trocar(cls._arquivo(), texto)
+            except OSError as e:
+                log_fv(f"Licença (gravar): {e}")
+            r = cls._abrir(cls._reserva()) or {}
+            if r.get("key") != d.get("key") or r.get("token") != d.get("token"):
+                try:
+                    cls._trocar(cls._reserva(), texto)
+                except OSError as e:
+                    log_fv(f"Licença (reserva): {e}")
 
     @classmethod
     def key_salva(cls):
@@ -1244,21 +1289,25 @@ class Licenca:
 
     @classmethod
     def carregar_local(cls):
-        cls.atual = None
+        with cls._trava:
+            cls.atual = cls._ler_valida()
+            return cls.atual is not None
+
+    @classmethod
+    def _ler_valida(cls):
         s = cls.ler()
         if not s or not s.get("token"):
-            return False
+            return None
         agora = int(time.time() * 1000)
         if s.get("visto", 0) > 0 and agora < s["visto"] - 3_600_000:
-            return False                                     # relógio voltou: pede checagem online
+            return None                                      # relógio voltou: pede checagem online
         d, _m = cls.conferir(s["token"], agora)
         if d is None:
-            return False
-        cls.atual = d
+            return None
         if agora > s.get("visto", 0):
             s["visto"] = agora
             cls.gravar(s)
-        return True
+        return d
 
     @staticmethod
     def _post(url, corpo, timeout):
@@ -1292,11 +1341,12 @@ class Licenca:
                        "e confira o fuso.") if motivo in ("relogio", "offline", "vencida") \
                     else "O servidor respondeu algo inválido. Atualize o Fake Voice."
                 return cls.RECUSADA, f"{txt} (código: {motivo})"
-            s = cls.ler() or {}
-            s["perfil"] = j.get("perfil") or (s.get("perfil") if s.get("key") == key else None)
-            s.update(key=key, token=j["token"], visto=max(s.get("visto", 0), agora), checado=agora)
-            cls.gravar(s)
-            cls.atual = d
+            with cls._trava:
+                s = cls.ler() or {}
+                s["perfil"] = j.get("perfil") or (s.get("perfil") if s.get("key") == key else None)
+                s.update(key=key, token=j["token"], visto=max(s.get("visto", 0), agora), checado=agora)
+                cls.gravar(s)
+                cls.atual = d
             return cls.OK, ""
         # Só o NOSSO servidor recusa key, e sempre manda o campo "erro". 429, 5xx ou resposta sem "erro"
         # (ex.: 402 da Vercel com a conta pausada, 15/12/2026) = "sem conexão": não derruba quem já tem licença.
@@ -1313,11 +1363,12 @@ class Licenca:
             return cls.RECUSADA, "Sem key."
         st, msg = cls.ativar(k)
         if st == cls.RECUSADA:
-            cls.atual = None
-            s = cls.ler()
-            if s:
-                s["token"] = ""                              # a key fica salva pra não ter que colar de novo
-                cls.gravar(s)
+            with cls._trava:
+                cls.atual = None
+                s = cls.ler()
+                if s:
+                    s["token"] = ""                          # a key fica salva pra não ter que colar de novo
+                    cls.gravar(s)
         elif st == cls.SEM_CONEXAO:
             cls.carregar_local()                             # continua valendo até o "ate" do token
         return st, msg

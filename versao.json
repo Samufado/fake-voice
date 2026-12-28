@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.15",
-  "arquivo": "versoes/FakeVoice-1.0.15.pyw",
-  "sha256": "7206b8a7aa40aa3e5d352fd1ac96d3ff2e290729a5101fbacb7fd1331cc467e5",
-  "novidades": "Atividade: com dois Discords abertos, ela vai pro que você escolheu no app, e a tela mostra em qual conta está.",
-  "data": "2026-12-27"
+  "versao": "1.0.16",
+  "arquivo": "versoes/FakeVoice-1.0.16.pyw",
+  "sha256": "27aae140c2454e735f8dcfc6224ec165f5f6f57c7364dea7a8da45ad51942612",
+  "novidades": "A key não some mais do PC: se o arquivo dela estragar, o Fake Voice recupera sozinho.",
+  "data": "2026-12-28"
 }
