@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.17",
-  "arquivo": "versoes/FakeVoice-1.0.17.pyw",
-  "sha256": "e636f45ceb1666947219f3f85b41ff2db348893f28b33f7a3c6693c319c32a40",
-  "novidades": "Insígnias: opção nova \"Void\", que manda 5 orbs seus pro Void do Discord. Gasta orbs de verdade, não tem volta e não é garantido que dê insígnia. O app pergunta antes de enviar.",
+  "versao": "1.0.18",
+  "arquivo": "versoes/FakeVoice-1.0.18.pyw",
+  "sha256": "1a024e77e881df36a939f37251c424efaeedcbdaa1ed007419005c0635a70bf8",
+  "novidades": "Insígnias: o Void agora gasta só 1 orb (eram 5) e é pra ganhar a insígnia Vazio, nível Eclipse. O orb não volta, e o app continua perguntando antes de enviar.",
   "data": "2026-12-29"
 }

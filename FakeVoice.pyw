@@ -223,14 +223,14 @@ SCRIPT_JS = r'''/* Fake Voice
 '''
 INSIGNIAS_JS = r'''/* Fake Voice: insignias de variedade e de tempo de jogo, e o Void (gasta orbs de verdade).
    Variedade: mostra um jogo por vez, 1 minuto cada, ate chegar em 100. Tempo: mostra um jogo so, no tempo real, ate parar. Nao le o token.
-   Orbs: manda 5 orbs pro Void, uma vez so. Nao tem volta: na duvida (pagina recarregou, resposta perdida), nunca tenta de novo sozinho. */
+   Orbs: manda 1 orb pro Void, uma vez so. Nao tem volta: na duvida (pagina recarregou, resposta perdida), nunca tenta de novo sozinho. */
 (() => {
   if (window.__fvInsignias) return;
   const TOTAL = 100, MINUTO = 61000, ESPERA = 2000, LIMITE = 150;   // LIMITE x ESPERA = 5 min pra pessoa entrar na conta
   const antes = window.__fvInsFeitos || {};      // de onde parou (o Fake Voice guarda): { conta, ids, min, modo, preso }. preso: a rodada ja tinha comecado, so segue na mesma conta
   delete window.__fvInsFeitos;
   const modo = ["tempo", "orbs"].includes(antes.modo) ? antes.modo : "variedade";
-  const ORBS = 5, VOID = "1586948886608478208";
+  const ORBS = 1, VOID = "1586948886608478208";
   const est = { modo, min: 0, fase: "procurando", feitos: 0, total: TOTAL, jogo: "", msg: "Esperando o Discord carregar.", conta: "", ids: [] };
   let timer = null, vigia = null, parou = false, atual = null, api, jogos, fluxo, contas;
 
@@ -317,7 +317,7 @@ INSIGNIAS_JS = r'''/* Fake Voice: insignias de variedade e de tempo de jogo, e o
     timer = setTimeout(minuto, 60000);
   });
   async function mandarOrbs() {
-    est.fase = "rodando"; est.msg = "Enviando os orbs.";
+    est.fase = "rodando"; est.msg = "Enviando o orb.";
     try {
       await api.post({ url: "/users/@me/virtual-currency/orb-void", body: { sink_id: VOID, quantity: ORBS, batch_timestamp: new Date() } });
     } catch (e) {
@@ -437,7 +437,7 @@ def init_fonts(root):
 ICON_PNG = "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"
 
 # ---------- atualização (igual aos outros apps) ----------
-APP_VERSION = "1.0.17"
+APP_VERSION = "1.0.18"
 # onde ficam as versões novas (repositório público no GitHub). Vazio = não procura atualização.
 UPDATE_BASE = "https://raw.githubusercontent.com/Samufado/fake-voice/main/"
 # de onde vem a versão nova: o site, sem cache. Se o site cair, lê o versao.json do GitHub.
@@ -1447,17 +1447,19 @@ INS_TEXTO = {"variedade": (
              "Leva cerca de 1h40."),
              "tempo": "Mostra um jogo só no seu perfil e soma o tempo que passar de verdade, pra tentar ganhar a insígnia de "
                       "tempo de jogo. Pare quando quiser.",
-             "orbs": "Manda 5 orbs seus pro Void do Discord. Gasta orbs de verdade, da conta aberta no Discord, e não tem volta."}
+             "orbs": "Manda 1 orb seu pro Void do Discord, pra ganhar a insígnia Vazio (nível Eclipse). Gasta um orb de verdade, da "
+                     "conta aberta no Discord, e não tem volta."}
 INS_CONFIG = ("Configurações > Dados e privacidade > “Utilizar dados para personalizar minha experiência no Discord”. "
               "Com essa opção desligada, os jogos não contam.")
 INS_ANTES = ("Feche os jogos abertos. Enquanto roda, seus amigos veem os jogos passando no seu perfil. "
              "Deixe o Fake Voice e o Discord abertos: se parar no meio, dá pra continuar de onde estava até fechar o Fake Voice.")
 # o Void (1.0.17): textos próprios, porque gasta orbs de verdade. Uma confirmação = um envio, nunca repete sozinho
-ORBS_CONFIG = ("Os 5 orbs somem da sua conta e o Fake Voice não consegue devolver. Cada vez que você confirmar, são mais 5.")
-ORBS_ANTES = ("Confira se o Discord está na conta certa e se ela tem 5 orbs ou mais. O app pergunta antes de enviar e envia uma vez só.")
+ORBS_CONFIG = ("O orb some da sua conta e o Fake Voice não consegue devolver. Uma vez já basta pro Eclipse: o próximo nível, "
+               "Meteorito, pede 500 orbs, e depois vêm Cometas (1.000) e Aurora (5.000).")
+ORBS_ANTES = ("Confira se o Discord está na conta certa e se ela tem pelo menos 1 orb. O app pergunta antes de enviar e envia uma vez só.")
 ORBS_AVISOS = (
     "Fazer isso por um script é contra os Termos do Discord e pode dar ban.",
-    "Não é garantido que dê insígnia ou qualquer outra coisa: não achamos nada oficial do Discord sobre isso.",
+    "A insígnia já apareceu pra quem testou, mas não é garantida: o Discord pode mudar isso a qualquer hora.",
 )
 INS_AVISOS = (
     "Simular jogos é contra os Termos do Discord e pode dar ban. Teste primeiro em uma conta secundária.",
@@ -2907,7 +2909,7 @@ class App(tk.Tk):
             t.config(text=a)
         self.ins_parte = 0.0
         feitos = len(self.ins_feitos.get("ids", ()))
-        self._ins_mostrar("parado", "Escolha o Discord e clique em Enviar 5 orbs." if orbs else INS_DICA, feitos, 100)
+        self._ins_mostrar("parado", "Escolha o Discord e clique em Enviar 1 orb." if orbs else INS_DICA, feitos, 100)
         return True
 
     def _ins_clique(self):
@@ -2915,14 +2917,14 @@ class App(tk.Tk):
             if self.auto is not None:
                 self.auto.parar_insignias()
             if self.ins_modo.atual == "orbs":
-                self._ins_mostrar("parado", "Parado. Se já tinha enviado, os orbs foram gastos: confira no Discord.")
+                self._ins_mostrar("parado", "Parado. Se já tinha enviado, o orb foi gasto: confira no Discord.")
                 return
             self._ins_mostrar("parado", "Parado. Clique em Continuar pra seguir de onde estava." if self._ins_tem()
                               else INS_DICA)
         elif self.ins_modo.atual == "orbs":
-            self._perguntar("Gastar 5 orbs?", "Os 5 orbs saem da conta que estiver aberta no Discord e não voltam. Pode não dar "
-                            "insígnia nenhuma, e usar script é contra os Termos do Discord (risco de ban).",
-                            "Gastar 5 orbs", lambda: self._com_discord(self._ins_ligar))
+            self._perguntar("Gastar 1 orb?", "O orb sai da conta que estiver aberta no Discord e não volta. Usar script é contra os "
+                            "Termos do Discord (risco de ban).",
+                            "Gastar 1 orb", lambda: self._com_discord(self._ins_ligar))
         else:
             self._com_discord(self._ins_ligar)
 
@@ -2954,7 +2956,7 @@ class App(tk.Tk):
         texto = e.get("msg", "")
         if self.ins_modo.atual == "orbs":
             if e["fase"] == "fim":
-                texto = "O Discord aceitou: 5 orbs foram pro Void. Se der insígnia, pode demorar pra aparecer."
+                texto = "O Discord aceitou: 1 orb foi pro Void. Veja a insígnia Vazio no seu perfil; pode demorar um pouco."
         elif e["fase"] == "rodando" and tempo_de_jogo:
             texto = f"Agora: {e['jogo'][:40]}. Pare quando quiser."
         elif e["fase"] == "rodando":
@@ -2977,13 +2979,13 @@ class App(tk.Tk):
             self.ins_conta.config(text=f"{m // 60}h{m % 60:02d}")
             self.ins_parte = 0.0
         elif orbs:
-            self.ins_conta.config(text="5 orbs")
+            self.ins_conta.config(text="1 orb")
             self.ins_parte = 0.0
         elif total:
             self.ins_conta.config(text=f"{feitos} de {total}")
             self.ins_parte = feitos / total
         ativa = fase in INS_ATIVAS
-        rotulo = "Parar" if ativa else "Continuar" if self._ins_tem() and fase != "fim" else "Enviar 5 orbs" if orbs else "Começar"
+        rotulo = "Parar" if ativa else "Continuar" if self._ins_tem() and fase != "fim" else "Enviar 1 orb" if orbs else "Começar"
         if self.ins_btn.text != rotulo:
             self.ins_btn.set_label(rotulo, "ghost" if ativa else "primary")
         self._ins_diz(texto, YELLOW if fase == "erro" else GREEN if fase == "fim" else MUTED)
