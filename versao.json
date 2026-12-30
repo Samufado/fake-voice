@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.19",
-  "arquivo": "versoes/FakeVoice-1.0.19.pyw",
-  "sha256": "00e134c2508037341adaaf01c5e584a08dd31fbf3ac63c8595963418c8ed2a35",
-  "novidades": "Insígnias: no Void, agora você escolhe quantos orbs mandar, num envio só. Eles não voltam: o app mostra a quantidade e pergunta antes.",
+  "versao": "1.0.20",
+  "arquivo": "versoes/FakeVoice-1.0.20.pyw",
+  "sha256": "23308d628f4ba1b5e56045def10a0346848797cae0cf93b4e6801e04e3c9ef80",
+  "novidades": "Insígnias: no Void, dicas novas pra quando a insígnia não aparece (deixar o Discord em inglês) e quando o Discord recusa a quantidade (mandar menos).",
   "data": "2026-12-29"
 }
