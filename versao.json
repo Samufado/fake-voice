@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.18",
-  "arquivo": "versoes/FakeVoice-1.0.18.pyw",
-  "sha256": "1a024e77e881df36a939f37251c424efaeedcbdaa1ed007419005c0635a70bf8",
-  "novidades": "Insígnias: o Void agora gasta só 1 orb (eram 5) e é pra ganhar a insígnia Vazio, nível Eclipse. O orb não volta, e o app continua perguntando antes de enviar.",
+  "versao": "1.0.19",
+  "arquivo": "versoes/FakeVoice-1.0.19.pyw",
+  "sha256": "00e134c2508037341adaaf01c5e584a08dd31fbf3ac63c8595963418c8ed2a35",
+  "novidades": "Insígnias: no Void, agora você escolhe quantos orbs mandar, num envio só. Eles não voltam: o app mostra a quantidade e pergunta antes.",
   "data": "2026-12-29"
 }
